@@ -2,9 +2,12 @@ import { orderBy } from "lodash";
 
 import { ACTIVE_SEARCH_KEY, PREVIOUS_QUERIES_KEY, Song } from "./types";
 
+const SELECTED_ARTISTS_KEY = "bkk_selected_artists";
+
 export class SongSearch {
   private static _queries: string[] = [];
   private static _currentQuery = "";
+  private static _selectedArtists: string[] = [];
 
   static {
     // Initialize from sessionStorage if available
@@ -28,6 +31,16 @@ export class SongSearch {
         this._currentQuery = storedCurrent ?? "";
       } catch {
         this._currentQuery = "";
+      }
+
+      try {
+        const storedArtists = sessionStorage.getItem(SELECTED_ARTISTS_KEY);
+        if (storedArtists) {
+          const parsed = JSON.parse(storedArtists);
+          this._selectedArtists = Array.isArray(parsed) ? parsed : [];
+        }
+      } catch {
+        this._selectedArtists = [];
       }
     }
   }
@@ -124,6 +137,88 @@ export class SongSearch {
     } catch {
       // Ignore storage errors
     }
+  }
+
+  /**
+   * Gets the selected artists for filtering.
+   */
+  static get selectedArtists(): string[] {
+    return this._selectedArtists;
+  }
+
+  /**
+   * Updates the selected artists for filtering.
+   */
+  static set selectedArtists(artists: string[]) {
+    this._selectedArtists = artists;
+    try {
+      sessionStorage.setItem(SELECTED_ARTISTS_KEY, JSON.stringify(artists));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  /**
+   * Toggles an artist in the selected artists list.
+   */
+  static toggleArtist(artist: string) {
+    const artists = this.selectedArtists;
+    const index = artists.indexOf(artist);
+
+    if (index > -1) {
+      this.selectedArtists = artists.filter((a) => a !== artist);
+    } else {
+      this.selectedArtists = [...artists, artist];
+    }
+  }
+
+  /**
+   * Clears all selected artists.
+   */
+  static clearSelectedArtists() {
+    this._selectedArtists = [];
+    try {
+      sessionStorage.removeItem(SELECTED_ARTISTS_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  /**
+   * Filters songs to only include those by the selected artists.
+   */
+  static filterByArtists(songs: Song[], artists: string[]): Song[] {
+    if (artists.length === 0) {
+      return songs;
+    }
+    return songs.filter((song) => artists.includes(song.artist));
+  }
+
+  /**
+   * Removes query terms that are redundant with selected artist names.
+   * For example, "run" is redundant when "Run The Jewels" is selected.
+   * This prevents searching for "run" when filtering to Run The Jewels songs.
+   */
+  static removeRedundantQueryTerms(query: string, artists: string[]): string {
+    if (artists.length === 0) {
+      return query;
+    }
+
+    const trimmedQuery = query.trim().toLowerCase();
+
+    if (!trimmedQuery) {
+      return "";
+    }
+
+    const queryTerms = trimmedQuery.split(" ").filter(Boolean);
+    const artistsLower = artists.map((a) => a.toLowerCase());
+
+    // Keep only terms that are not substrings of any selected artist
+    const relevantTerms = queryTerms.filter((term) => {
+      return !artistsLower.some((artist) => artist.includes(term));
+    });
+
+    return relevantTerms.join(" ");
   }
 
   /**

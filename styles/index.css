@@ -6,6 +6,7 @@
 @import "./colors.css" layer(base);
 
 @import "./components/action.css" layer(components);
+@import "./components/artist-filter.css" layer(components);
 @import "./components/app-container.css" layer(components);
 @import "./components/app-nav.css" layer(components);
 @import "./components/button.css" layer(components);

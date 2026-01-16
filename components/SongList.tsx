@@ -45,7 +45,8 @@ function SongList({ isPending = false, query, songs }: SongListProps) {
     if (typeof query === "string" && query) {
       return SongSearch.search(query, songs);
     } else {
-      return [];
+      // If query is empty, assume songs are already filtered and return as-is
+      return songs;
     }
   }, [query, songs]);
 

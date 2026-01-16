@@ -1,0 +1,26 @@
+.artist-filter-container {
+  margin-inline: calc(var(--spacing-gutter) * -1);
+  margin-block: var(--spacing-gutter-0_5);
+}
+
+.artist-filter-scroll {
+  display: flex;
+  gap: var(--spacing-gutter-0_5);
+  padding-inline: var(--spacing-gutter);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.artist-filter-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.artist-filter-scroll > button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.artist-filter-active {
+  background-color: var(--color-accent);
+  color: var(--color-background);
+}

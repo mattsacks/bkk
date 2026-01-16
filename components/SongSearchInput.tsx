@@ -3,6 +3,8 @@ import { useDeferredValue, useRef } from "react";
 interface SongSearchInputProps {
   /** Called when the input value changes */
   onChange: (value: string) => void;
+  /** Called when the clear button is clicked */
+  onClear?: () => void;
   /** Called when the form is submitted */
   onSubmit: () => void;
   /** The controlled value of the input */
@@ -12,6 +14,7 @@ interface SongSearchInputProps {
 export function SongSearchInput({
   value,
   onChange,
+  onClear,
   onSubmit
 }: SongSearchInputProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -56,6 +59,7 @@ export function SongSearchInput({
           className="search-clear remove-line-height"
           onClick={() => {
             onChange("");
+            onClear?.();
 
             inputRef.current?.focus();
 
