@@ -3,12 +3,8 @@ import { useDeferredValue, useRef } from "react";
 interface SongSearchInputProps {
   /** Called when the input value changes */
   onChange: (value: string) => void;
-  /** Called when the clear button is clicked */
-  onClear?: () => void;
   /** Called when the form is submitted */
   onSubmit: () => void;
-  /** Whether an artist filter is currently active */
-  hasActiveArtistFilter?: boolean;
   /** The controlled value of the input */
   value: string;
 }
@@ -16,14 +12,12 @@ interface SongSearchInputProps {
 export function SongSearchInput({
   value,
   onChange,
-  onClear,
-  onSubmit,
-  hasActiveArtistFilter = false
+  onSubmit
 }: SongSearchInputProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const deferredValue = useDeferredValue(value);
-  const showClearButton = Boolean(deferredValue) || hasActiveArtistFilter;
+  const showClearButton = Boolean(deferredValue);
 
   return (
     <div className="outlined-input flex w-full">
@@ -62,8 +56,6 @@ export function SongSearchInput({
           className="search-clear remove-line-height"
           onClick={() => {
             onChange("");
-            onClear?.();
-
             inputRef.current?.focus();
 
             setTimeout(() => {

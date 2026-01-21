@@ -34,8 +34,10 @@ export interface SongSearchQuery {
   artist: string;
   /** The song name, lowercased for text match. */
   name: string;
-  /** A query string to match against the song, usually `${artist} ${name}`. */
+  /** A query string to match against the song: `${artist} ${name}`. */
   query: string;
+  /** A reversed query string for bidirectional matching: `${name} ${artist}`. */
+  queryReversed: string;
 }
 
 export interface Song {

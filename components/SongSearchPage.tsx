@@ -7,6 +7,7 @@ import Loading from "@/components/Loading";
 import SongList from "@/components/SongList";
 import { SongSearchInput } from "@/components/SongSearchInput";
 import { SongSearch } from "@/lib/SongSearch";
+import { useArtistFilter } from "@/lib/useArtistFilter";
 import useSongs from "@/lib/useSongs";
 import { useSongSearch } from "@/lib/useSongSearch";
 
@@ -22,31 +23,25 @@ export default function SongSearchPage() {
   const { songs, isLoading } = useSongs();
 
   const [searchQuery, setSearchQuery] = useState(currentQuery || "");
-  const [selectedArtists, setSelectedArtists] = useState<string[]>(
-    SongSearch.selectedArtists
-  );
 
-  // Compute the final filtered songs based on query and selected artists
-  const filteredSongs = useMemo(() => {
-    // Return empty only if no query AND no artists selected
-    if (!searchQuery && selectedArtists.length === 0) {
-      return [];
+  // Artist filter state and handlers
+  const { selectedArtists, handleSelectArtist } = useArtistFilter({
+    searchQuery,
+    onQueryChange: (query) => {
+      setSearchQuery(query);
+      updateCurrentQuery(query);
     }
+  });
 
-    // If an artist is selected, filter to that artist's songs first
-    let songsToSearch = songs;
-    if (selectedArtists.length > 0) {
-      songsToSearch = SongSearch.filterByArtists(songs, selectedArtists);
-    }
-
-    // If there's a query, search the (possibly filtered) songs
-    if (searchQuery) {
-      return SongSearch.search(searchQuery, songsToSearch);
-    }
-
-    // No query but artist selected - return all songs by that artist
-    return songsToSearch;
+  // Compute search results (songs and artists) using unified search API
+  const searchResult = useMemo(() => {
+    return SongSearch.search(
+      { query: searchQuery, artist: selectedArtists[0] },
+      songs
+    );
   }, [searchQuery, selectedArtists, songs]);
+
+  const filteredSongs = searchResult.songs;
 
   // Debounced submit for persisting queries to history after user stops typing
   const debouncedSubmit = useMemo(
@@ -62,44 +57,18 @@ export default function SongSearchPage() {
   const deferredFilteredSongs = useDeferredValue(filteredSongs);
   const isSearchPending = deferredFilteredSongs !== filteredSongs;
 
-  const handleSelectArtist = (artist: string) => {
-    // If the artist is already selected, deselect it
-    if (selectedArtists.includes(artist)) {
-      SongSearch.clearSelectedArtists();
-      setSelectedArtists([]);
-      return;
-    }
-
-    // Remove the terms that matched the artist from the query
-    const remainingQuery = SongSearch.removeMatchingTermsFromQuery(
-      searchQuery,
-      artist
-    );
-
-    // Set remaining query as search input
-    setSearchQuery(remainingQuery);
-    updateCurrentQuery(remainingQuery);
-
-    // Set as only selected artist
-    SongSearch.selectArtist(artist);
-    setSelectedArtists([artist]);
-  };
-
-  // Search for artists matching the query
-  // If an artist is selected, only show that one
+  // Get unique artists from search results, sorted alphabetically
   const uniqueArtists = useMemo(() => {
     // If an artist is selected, only show that one
     if (selectedArtists.length > 0) {
       return selectedArtists;
     }
 
-    if (!searchQuery) {
-      return [];
-    }
-
-    // Search for artists by name
-    return SongSearch.searchArtists(searchQuery, songs);
-  }, [searchQuery, songs, selectedArtists]);
+    // Sort alphabetically at display time
+    return [...searchResult.artists].sort((a, b) =>
+      a.toLowerCase().localeCompare(b.toLowerCase())
+    );
+  }, [selectedArtists, searchResult.artists]);
 
   return (
     <>
@@ -126,18 +95,10 @@ export default function SongSearchPage() {
                   updateCurrentQuery(query);
                   debouncedSubmit(query);
                 }}
-                onClear={() => {
-                  // Clear artist filters when clear button is clicked
-                  if (selectedArtists.length > 0) {
-                    SongSearch.clearSelectedArtists();
-                    setSelectedArtists([]);
-                  }
-                }}
                 onSubmit={() => {
                   debouncedSubmit.cancel();
                   submitQuery(searchQuery);
                 }}
-                hasActiveArtistFilter={selectedArtists.length > 0}
               />
             </form>
           </div>
@@ -152,7 +113,6 @@ export default function SongSearchPage() {
             <div className="mt-gutter flex w-full flex-1 flex-col">
               <SongList
                 isPending={isSearchPending}
-                query=""
                 songs={deferredFilteredSongs}
               />
             </div>

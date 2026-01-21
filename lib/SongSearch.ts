@@ -4,6 +4,16 @@ import { ACTIVE_SEARCH_KEY, PREVIOUS_QUERIES_KEY, Song } from "./types";
 
 const SELECTED_ARTISTS_KEY = "bkk_selected_artists";
 
+export interface SearchParams {
+  query: string;
+  artist?: string;
+}
+
+export interface SearchResult {
+  songs: Song[];
+  artists: string[];
+}
+
 export class SongSearch {
   private static _queries: string[] = [];
   private static _currentQuery = "";
@@ -188,35 +198,56 @@ export class SongSearch {
   }
 
   /**
-   * Filters all loaded songs by a search query.
+   * Searches songs by query and/or artist filter.
    *
-   * @param query - A search string to filter songs by.
-   * @param songs - An array of songs to filter against.
-   * @returns A list of filtered songs sorted by relevance score.
+   * @param params - Search parameters with query and optional artist filter.
+   * @param songs - An array of songs to search against.
+   * @returns Filtered songs sorted by relevance and unique artists (max 25).
    */
-  static search(query: string, songs: Song[]): Song[] {
+  static search(params: SearchParams, songs: Song[]): SearchResult {
+    const { query, artist } = params;
     const trimmedQuery = query.trim();
 
+    // Empty state - no query and no artist
+    if (!trimmedQuery && !artist) {
+      return { songs: [], artists: [] };
+    }
+
+    // Filter by artist first if specified
+    let songsToSearch = songs;
+    if (artist) {
+      songsToSearch = songs.filter((s) => s.artist === artist);
+    }
+
+    // If no query but artist selected, return all of that artist's songs
     if (!trimmedQuery) {
-      return [];
+      return { songs: songsToSearch, artists: [artist!] };
     }
 
     const queryTerms = trimmedQuery.toLowerCase().split(" ");
-    const MAX_RESULTS = 500;
+    const MAX_SONGS = 500;
+    const MAX_ARTISTS = 25;
 
     const filteredSongs: Song[] = [];
+    const artistSet = new Set<string>();
 
-    // Filter matching songs with early exit at MAX_RESULTS
-    for (const song of songs) {
-      if (filteredSongs.length >= MAX_RESULTS) {
+    // Filter matching songs with early exit at MAX_SONGS
+    for (const song of songsToSearch) {
+      if (filteredSongs.length >= MAX_SONGS) {
         break;
       }
 
-      // Use pre-computed search query
-      const songString = song.search.query;
+      // Bidirectional matching: check both "artist song" and "song artist"
+      const matchesArtistSong = queryTerms.every((term) =>
+        song.search.query.includes(term)
+      );
+      const matchesSongArtist = queryTerms.every((term) =>
+        song.search.queryReversed.includes(term)
+      );
 
-      if (queryTerms.every((term) => songString.includes(term))) {
+      if (matchesArtistSong || matchesSongArtist) {
         filteredSongs.push(song);
+        artistSet.add(song.artist);
       }
     }
 
@@ -237,11 +268,14 @@ export class SongSearch {
       };
     });
 
-    const ordered = orderBy(songsWithScores, "score", "desc").map(
+    const sortedSongs = orderBy(songsWithScores, "score", "desc").map(
       (item) => item.song
     );
 
-    return ordered;
+    // Convert artist Set to array, limit to MAX_ARTISTS (sorting done at display)
+    const artists = Array.from(artistSet).slice(0, MAX_ARTISTS);
+
+    return { songs: sortedSongs, artists };
   }
 
   /**
@@ -272,8 +306,9 @@ export class SongSearch {
 
     // Filter artists using substring-in-order matching
     const matchingArtists: Array<{ artist: string; score: number }> = [];
+    const artistArray = Array.from(artistSet);
 
-    for (const artist of artistSet) {
+    for (const artist of artistArray) {
       const artistLower = artist.toLowerCase();
 
       // Check if all query terms appear in order
@@ -329,8 +364,12 @@ export class SongSearch {
 
   /**
    * Removes the query terms that matched the artist name.
-   * For example, if query is "the jewels hey" and artist is "Run The Jewels",
-   * this returns "hey" (removing "the jewels" which matched the artist).
+   * Terms are matched in order within the artist name, but can appear
+   * anywhere in the query.
+   *
+   * Examples:
+   * - "white stripes alum" + "The White Stripes" → "alum"
+   * - "alum white stripes" + "The White Stripes" → "alum"
    *
    * @param query - The search query
    * @param artist - The artist name that was selected
@@ -345,25 +384,23 @@ export class SongSearch {
     const queryTerms = trimmedQuery.split(" ").filter(Boolean);
     const artistLower = artist.toLowerCase();
 
-    // Find how many consecutive terms from the start match the artist
-    let position = 0;
-    let matchedCount = 0;
+    // Find which query terms match the artist (in order within artist)
+    const matchedIndices = new Set<number>();
+    let artistPosition = 0;
 
-    for (const term of queryTerms) {
-      const termLower = term.toLowerCase();
-      const index = artistLower.indexOf(termLower, position);
+    for (let i = 0; i < queryTerms.length; i++) {
+      const termLower = queryTerms[i].toLowerCase();
+      const index = artistLower.indexOf(termLower, artistPosition);
 
       if (index !== -1) {
-        position = index + termLower.length;
-        matchedCount++;
-      } else {
-        // Stop at the first non-matching term
-        break;
+        matchedIndices.add(i);
+        artistPosition = index + termLower.length;
       }
+      // Continue even if a term doesn't match, allowing non-consecutive matches in query
     }
 
-    // Remove the matched terms from the beginning
-    const remainingTerms = queryTerms.slice(matchedCount);
+    // Remove matched terms from query, keeping unmatched ones
+    const remainingTerms = queryTerms.filter((_, i) => !matchedIndices.has(i));
     return remainingTerms.join(" ");
   }
 
