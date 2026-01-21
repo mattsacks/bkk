@@ -1,4 +1,5 @@
 .artist-filter-container {
+  width: calc(100% + var(--spacing-gutter) * 2);
   margin-inline: calc(var(--spacing-gutter) * -1);
   margin-block: var(--spacing-gutter-0_5);
 }

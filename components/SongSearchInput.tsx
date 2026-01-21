@@ -7,6 +7,8 @@ interface SongSearchInputProps {
   onClear?: () => void;
   /** Called when the form is submitted */
   onSubmit: () => void;
+  /** Whether an artist filter is currently active */
+  hasActiveArtistFilter?: boolean;
   /** The controlled value of the input */
   value: string;
 }
@@ -15,12 +17,13 @@ export function SongSearchInput({
   value,
   onChange,
   onClear,
-  onSubmit
+  onSubmit,
+  hasActiveArtistFilter = false
 }: SongSearchInputProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const deferredValue = useDeferredValue(value);
-  const hasSearchInput = Boolean(deferredValue);
+  const showClearButton = Boolean(deferredValue) || hasActiveArtistFilter;
 
   return (
     <div className="outlined-input flex w-full">
@@ -52,7 +55,7 @@ export function SongSearchInput({
         type="search"
         value={value}
       />
-      {hasSearchInput && (
+      {showClearButton && (
         <button
           aria-label="clear search"
           aria-controls="song-search-input"

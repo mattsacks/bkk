@@ -159,17 +159,10 @@ export class SongSearch {
   }
 
   /**
-   * Toggles an artist in the selected artists list.
+   * Selects a single artist, replacing any previous selection.
    */
-  static toggleArtist(artist: string) {
-    const artists = this.selectedArtists;
-    const index = artists.indexOf(artist);
-
-    if (index > -1) {
-      this.selectedArtists = artists.filter((a) => a !== artist);
-    } else {
-      this.selectedArtists = [...artists, artist];
-    }
+  static selectArtist(artist: string) {
+    this.selectedArtists = [artist];
   }
 
   /**
@@ -192,33 +185,6 @@ export class SongSearch {
       return songs;
     }
     return songs.filter((song) => artists.includes(song.artist));
-  }
-
-  /**
-   * Removes query terms that are redundant with selected artist names.
-   * For example, "run" is redundant when "Run The Jewels" is selected.
-   * This prevents searching for "run" when filtering to Run The Jewels songs.
-   */
-  static removeRedundantQueryTerms(query: string, artists: string[]): string {
-    if (artists.length === 0) {
-      return query;
-    }
-
-    const trimmedQuery = query.trim().toLowerCase();
-
-    if (!trimmedQuery) {
-      return "";
-    }
-
-    const queryTerms = trimmedQuery.split(" ").filter(Boolean);
-    const artistsLower = artists.map((a) => a.toLowerCase());
-
-    // Keep only terms that are not substrings of any selected artist
-    const relevantTerms = queryTerms.filter((term) => {
-      return !artistsLower.some((artist) => artist.includes(term));
-    });
-
-    return relevantTerms.join(" ");
   }
 
   /**
@@ -259,19 +225,11 @@ export class SongSearch {
 
     // Calculate relevance scores and sort by them
     const songsWithScores = filteredSongs.map((song) => {
-      const artistScore = this.calculateRelevanceScore(
-        searchLower,
-        song.search.artist,
-        wordBoundaryRegex
-      );
-
-      const nameScore = this.calculateRelevanceScore(
+      const score = this.calculateRelevanceScore(
         searchLower,
         song.search.name,
         wordBoundaryRegex
       );
-
-      const score = Math.max(artistScore, nameScore);
 
       return {
         score,
@@ -284,6 +242,129 @@ export class SongSearch {
     );
 
     return ordered;
+  }
+
+  /**
+   * Searches for artists by name with substring-in-order matching.
+   * "the jewels" matches "Run The Jewels" (terms appear in order).
+   * "the run" does NOT match "Run The Jewels" (out of order).
+   *
+   * @param query - Search string for artist names
+   * @param songs - All available songs
+   * @returns Array of unique artist names sorted by relevance
+   */
+  static searchArtists(query: string, songs: Song[]): string[] {
+    const trimmedQuery = query.trim();
+
+    if (!trimmedQuery) {
+      return [];
+    }
+
+    const queryLower = trimmedQuery.toLowerCase();
+    const queryTerms = queryLower.split(" ").filter(Boolean);
+    const MAX_RESULTS = 500;
+
+    // Extract unique artists
+    const artistSet = new Set<string>();
+    for (const song of songs) {
+      artistSet.add(song.artist);
+    }
+
+    // Filter artists using substring-in-order matching
+    const matchingArtists: Array<{ artist: string; score: number }> = [];
+
+    for (const artist of artistSet) {
+      const artistLower = artist.toLowerCase();
+
+      // Check if all query terms appear in order
+      let position = 0;
+      let allTermsMatch = true;
+
+      for (const term of queryTerms) {
+        const index = artistLower.indexOf(term, position);
+        if (index === -1) {
+          allTermsMatch = false;
+          break;
+        }
+        position = index + term.length;
+      }
+
+      if (allTermsMatch) {
+        const score = this.calculateArtistRelevanceScore(queryLower, artistLower);
+        matchingArtists.push({ artist, score });
+      }
+    }
+
+    // Sort by score descending and limit to MAX_RESULTS
+    return orderBy(matchingArtists, "score", "desc")
+      .slice(0, MAX_RESULTS)
+      .map((item) => item.artist);
+  }
+
+  /**
+   * Calculates relevance score for artist matches.
+   * Exact match > Prefix match > Substring match
+   *
+   * @param queryLower - Lowercase search query
+   * @param artistLower - Lowercase artist name
+   * @returns A numeric score where higher values indicate better relevance
+   */
+  private static calculateArtistRelevanceScore(
+    queryLower: string,
+    artistLower: string
+  ): number {
+    // Exact match (highest priority)
+    if (artistLower === queryLower) {
+      return 1000;
+    }
+
+    // Prefix match (second priority)
+    if (artistLower.startsWith(queryLower)) {
+      return 500;
+    }
+
+    // Substring match (lower priority, shorter names rank higher)
+    return 100 - artistLower.length;
+  }
+
+  /**
+   * Removes the query terms that matched the artist name.
+   * For example, if query is "the jewels hey" and artist is "Run The Jewels",
+   * this returns "hey" (removing "the jewels" which matched the artist).
+   *
+   * @param query - The search query
+   * @param artist - The artist name that was selected
+   * @returns The remaining query text after removing matching terms
+   */
+  static removeMatchingTermsFromQuery(query: string, artist: string): string {
+    const trimmedQuery = query.trim();
+    if (!trimmedQuery) {
+      return "";
+    }
+
+    const queryTerms = trimmedQuery.split(" ").filter(Boolean);
+    const artistLower = artist.toLowerCase();
+
+    // Find how many consecutive terms from the start match the artist
+    let position = 0;
+    let matchedCount = 0;
+
+    for (const term of queryTerms) {
+      const termLower = term.toLowerCase();
+      const index = artistLower.indexOf(termLower, position);
+
+      if (index !== -1) {
+        position = index + termLower.length;
+        matchedCount++;
+      } else {
+        // Stop at the first non-matching term
+        break;
+      }
+    }
+
+    // Remove the matched terms from the beginning
+    const remainingTerms = queryTerms.slice(matchedCount);
+    return remainingTerms.join(" ");
   }
 
   /**

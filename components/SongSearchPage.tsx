@@ -33,34 +33,19 @@ export default function SongSearchPage() {
       return [];
     }
 
+    // If an artist is selected, filter to that artist's songs first
     let songsToSearch = songs;
-
-    // If artists are selected, pre-filter to only those artists
     if (selectedArtists.length > 0) {
       songsToSearch = SongSearch.filterByArtists(songs, selectedArtists);
-
-      // If no query, return all songs by selected artists
-      if (!searchQuery) {
-        return songsToSearch;
-      }
-
-      // Remove redundant query terms (e.g., "run" is redundant when "Run The Jewels" is selected)
-      const adjustedQuery = SongSearch.removeRedundantQueryTerms(
-        searchQuery,
-        selectedArtists
-      );
-
-      // If query becomes empty after removing redundant terms, return all artist songs
-      if (!adjustedQuery.trim()) {
-        return songsToSearch;
-      }
-
-      // Otherwise, search within the artist-filtered songs
-      return SongSearch.search(adjustedQuery, songsToSearch);
     }
 
-    // No artists selected, search all songs with the original query
-    return SongSearch.search(searchQuery, songsToSearch);
+    // If there's a query, search the (possibly filtered) songs
+    if (searchQuery) {
+      return SongSearch.search(searchQuery, songsToSearch);
+    }
+
+    // No query but artist selected - return all songs by that artist
+    return songsToSearch;
   }, [searchQuery, selectedArtists, songs]);
 
   // Debounced submit for persisting queries to history after user stops typing
@@ -77,15 +62,33 @@ export default function SongSearchPage() {
   const deferredFilteredSongs = useDeferredValue(filteredSongs);
   const isSearchPending = deferredFilteredSongs !== filteredSongs;
 
-  const handleToggleArtist = (artist: string) => {
-    SongSearch.toggleArtist(artist);
-    setSelectedArtists(SongSearch.selectedArtists);
+  const handleSelectArtist = (artist: string) => {
+    // If the artist is already selected, deselect it
+    if (selectedArtists.includes(artist)) {
+      SongSearch.clearSelectedArtists();
+      setSelectedArtists([]);
+      return;
+    }
+
+    // Remove the terms that matched the artist from the query
+    const remainingQuery = SongSearch.removeMatchingTermsFromQuery(
+      searchQuery,
+      artist
+    );
+
+    // Set remaining query as search input
+    setSearchQuery(remainingQuery);
+    updateCurrentQuery(remainingQuery);
+
+    // Set as only selected artist
+    SongSearch.selectArtist(artist);
+    setSelectedArtists([artist]);
   };
 
-  // Extract unique artists from original query results
-  // If artists are selected, only show the selected ones
+  // Search for artists matching the query
+  // If an artist is selected, only show that one
   const uniqueArtists = useMemo(() => {
-    // If artists are selected, only show those
+    // If an artist is selected, only show that one
     if (selectedArtists.length > 0) {
       return selectedArtists;
     }
@@ -94,18 +97,8 @@ export default function SongSearchPage() {
       return [];
     }
 
-    // Get songs based on original search query on all songs
-    const queriedSongs = SongSearch.search(searchQuery, songs);
-
-    // Extract unique artists from first 100 results
-    const artistSet = new Set<string>();
-    const songsToScan = queriedSongs.slice(0, 100);
-
-    for (const song of songsToScan) {
-      artistSet.add(song.artist);
-    }
-
-    return Array.from(artistSet).sort();
+    // Search for artists by name
+    return SongSearch.searchArtists(searchQuery, songs);
   }, [searchQuery, songs, selectedArtists]);
 
   return (
@@ -144,16 +137,17 @@ export default function SongSearchPage() {
                   debouncedSubmit.cancel();
                   submitQuery(searchQuery);
                 }}
+                hasActiveArtistFilter={selectedArtists.length > 0}
               />
             </form>
-            {(searchQuery || selectedArtists.length > 0) && uniqueArtists.length > 0 && (
-              <ArtistFilterList
-                artists={uniqueArtists}
-                selectedArtists={selectedArtists}
-                onToggleArtist={handleToggleArtist}
-              />
-            )}
           </div>
+          {(searchQuery || selectedArtists.length > 0) && uniqueArtists.length > 0 && (
+            <ArtistFilterList
+              artists={uniqueArtists}
+              selectedArtists={selectedArtists}
+              onToggleArtist={handleSelectArtist}
+            />
+          )}
           {(searchQuery || selectedArtists.length > 0) && (
             <div className="mt-gutter flex w-full flex-1 flex-col">
               <SongList
