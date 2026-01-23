@@ -2,12 +2,7 @@ import { orderBy } from "lodash";
 
 import { ACTIVE_SEARCH_KEY, PREVIOUS_QUERIES_KEY, Song } from "./types";
 
-const SELECTED_ARTISTS_KEY = "bkk_selected_artists";
-
-export interface SearchParams {
-  query: string;
-  artist?: string;
-}
+const SELECTED_ARTIST_KEY = "bkk_selected_artist";
 
 export interface SearchResult {
   songs: Song[];
@@ -17,7 +12,7 @@ export interface SearchResult {
 export class SongSearch {
   private static _queries: string[] = [];
   private static _currentQuery = "";
-  private static _selectedArtists: string[] = [];
+  private static _selectedArtist?: string;
 
   static {
     // Initialize from sessionStorage if available
@@ -44,13 +39,10 @@ export class SongSearch {
       }
 
       try {
-        const storedArtists = sessionStorage.getItem(SELECTED_ARTISTS_KEY);
-        if (storedArtists) {
-          const parsed = JSON.parse(storedArtists);
-          this._selectedArtists = Array.isArray(parsed) ? parsed : [];
-        }
+        this._selectedArtist =
+          sessionStorage.getItem(SELECTED_ARTIST_KEY) || undefined;
       } catch {
-        this._selectedArtists = [];
+        this._selectedArtist = undefined;
       }
     }
   }
@@ -150,65 +142,47 @@ export class SongSearch {
   }
 
   /**
-   * Gets the selected artists for filtering.
+   * Gets the selected artist for filtering.
    */
-  static get selectedArtists(): string[] {
-    return this._selectedArtists;
-  }
-
-  /**
-   * Updates the selected artists for filtering.
-   */
-  static set selectedArtists(artists: string[]) {
-    this._selectedArtists = artists;
-    try {
-      sessionStorage.setItem(SELECTED_ARTISTS_KEY, JSON.stringify(artists));
-    } catch {
-      // Ignore storage errors
-    }
+  static get selectedArtist(): string | undefined {
+    return this._selectedArtist;
   }
 
   /**
    * Selects a single artist, replacing any previous selection.
    */
   static selectArtist(artist: string) {
-    this.selectedArtists = [artist];
-  }
-
-  /**
-   * Clears all selected artists.
-   */
-  static clearSelectedArtists() {
-    this._selectedArtists = [];
+    this._selectedArtist = artist;
     try {
-      sessionStorage.removeItem(SELECTED_ARTISTS_KEY);
+      sessionStorage.setItem(SELECTED_ARTIST_KEY, artist);
     } catch {
       // Ignore storage errors
     }
   }
 
   /**
-   * Filters songs to only include those by the selected artists.
+   * Clears the selected artist.
    */
-  static filterByArtists(songs: Song[], artists: string[]): Song[] {
-    if (artists.length === 0) {
-      return songs;
+  static clearSelectedArtist() {
+    this._selectedArtist = undefined;
+    try {
+      sessionStorage.removeItem(SELECTED_ARTIST_KEY);
+    } catch {
+      // Ignore storage errors
     }
-    return songs.filter((song) => artists.includes(song.artist));
   }
 
   /**
    * Searches songs by query and/or artist filter.
    *
-   * @param params - Search parameters with query and optional artist filter.
+   * @param query - Search query string.
+   * @param artist - Optional artist to filter by.
    * @param songs - An array of songs to search against.
-   * @returns Filtered songs sorted by relevance and unique artists (max 25).
+   * @returns Filtered songs sorted by relevance and unique artists sorted alphabetically.
    */
-  static search(params: SearchParams, songs: Song[]): SearchResult {
-    const { query, artist } = params;
+  static search(query: string, artist: string | undefined, songs: Song[]): SearchResult {
     const trimmedQuery = query.trim();
 
-    // Empty state - no query and no artist
     if (!trimmedQuery && !artist) {
       return { songs: [], artists: [] };
     }
@@ -224,56 +198,52 @@ export class SongSearch {
       return { songs: songsToSearch, artists: [artist!] };
     }
 
-    const queryTerms = trimmedQuery.toLowerCase().split(" ");
+    // When an artist is selected, strip query terms that match the artist name
+    // so only the song-specific portion is searched.
+    // e.g. "radioh air" with artist "Radiohead" → searches for "air"
+    const queryLower = artist
+      ? this.stripArtistTerms(trimmedQuery, artist)
+      : trimmedQuery.toLowerCase();
+
+    // All query terms matched the artist name, return all of that artist's songs
+    if (artist && !queryLower) {
+      return { songs: songsToSearch, artists: [artist] };
+    }
     const MAX_SONGS = 500;
     const MAX_ARTISTS = 25;
+    const queryTerms = queryLower.split(" ").filter(Boolean);
 
     const filteredSongs: Song[] = [];
     const artistSet = new Set<string>();
 
-    // Filter matching songs with early exit at MAX_SONGS
     for (const song of songsToSearch) {
       if (filteredSongs.length >= MAX_SONGS) {
         break;
       }
 
-      // Bidirectional matching: check both "artist song" and "song artist"
-      const matchesArtistSong = queryTerms.every((term) =>
-        song.search.query.includes(term)
-      );
-      const matchesSongArtist = queryTerms.every((term) =>
-        song.search.queryReversed.includes(term)
-      );
-
-      if (matchesArtistSong || matchesSongArtist) {
+      if (
+        this.matchesOrdered(queryTerms, song.search.query) ||
+        this.matchesOrdered(queryTerms, song.search.queryReversed)
+      ) {
         filteredSongs.push(song);
         artistSet.add(song.artist);
       }
     }
 
-    const searchLower = trimmedQuery.toLowerCase();
-    const wordBoundaryRegex = new RegExp(`\\b${searchLower}`, "i");
+    const wordBoundaryRegex = new RegExp(`\\b${queryLower}`, "i");
 
-    // Calculate relevance scores and sort by them
-    const songsWithScores = filteredSongs.map((song) => {
-      const score = this.calculateRelevanceScore(
-        searchLower,
-        song.search.name,
-        wordBoundaryRegex
-      );
-
-      return {
-        score,
-        song
-      };
-    });
+    const songsWithScores = filteredSongs.map((song) => ({
+      score: this.calculateRelevanceScore(queryLower, song.search.name, wordBoundaryRegex),
+      song
+    }));
 
     const sortedSongs = orderBy(songsWithScores, "score", "desc").map(
       (item) => item.song
     );
 
-    // Convert artist Set to array, limit to MAX_ARTISTS (sorting done at display)
-    const artists = Array.from(artistSet).slice(0, MAX_ARTISTS);
+    const artists = Array.from(artistSet)
+      .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()))
+      .slice(0, MAX_ARTISTS);
 
     return { songs: sortedSongs, artists };
   }
@@ -363,45 +333,46 @@ export class SongSearch {
   }
 
   /**
-   * Removes the query terms that matched the artist name.
-   * Terms are matched in order within the artist name, but can appear
-   * anywhere in the query.
-   *
-   * Examples:
-   * - "white stripes alum" + "The White Stripes" → "alum"
-   * - "alum white stripes" + "The White Stripes" → "alum"
-   *
-   * @param query - The search query
-   * @param artist - The artist name that was selected
-   * @returns The remaining query text after removing matching terms
+   * Checks if all terms appear in the target string in order.
+   * Each term must be found after where the previous term ended.
+   * e.g. ["radioh", "air"] matches "radiohead airbag"
+   *      ["whit", "the"] does NOT match "the white stripes"
    */
-  static removeMatchingTermsFromQuery(query: string, artist: string): string {
-    const trimmedQuery = query.trim();
-    if (!trimmedQuery) {
-      return "";
+  private static matchesOrdered(terms: string[], target: string): boolean {
+    let position = 0;
+
+    for (const term of terms) {
+      const index = target.indexOf(term, position);
+      if (index === -1) return false;
+      position = index + term.length;
     }
 
-    const queryTerms = trimmedQuery.split(" ").filter(Boolean);
+    return true;
+  }
+
+  /**
+   * Strips query terms that match the artist name, returning the remaining
+   * terms as a lowercased search string.
+   * e.g. ("radioh air", "Radiohead") → "air"
+   */
+  private static stripArtistTerms(query: string, artist: string): string {
     const artistLower = artist.toLowerCase();
+    const terms = query.split(" ").filter(Boolean);
+    let position = 0;
+    const remaining: string[] = [];
 
-    // Find which query terms match the artist (in order within artist)
-    const matchedIndices = new Set<number>();
-    let artistPosition = 0;
-
-    for (let i = 0; i < queryTerms.length; i++) {
-      const termLower = queryTerms[i].toLowerCase();
-      const index = artistLower.indexOf(termLower, artistPosition);
+    for (const term of terms) {
+      const termLower = term.toLowerCase();
+      const index = artistLower.indexOf(termLower, position);
 
       if (index !== -1) {
-        matchedIndices.add(i);
-        artistPosition = index + termLower.length;
+        position = index + termLower.length;
+      } else {
+        remaining.push(termLower);
       }
-      // Continue even if a term doesn't match, allowing non-consecutive matches in query
     }
 
-    // Remove matched terms from query, keeping unmatched ones
-    const remainingTerms = queryTerms.filter((_, i) => !matchedIndices.has(i));
-    return remainingTerms.join(" ");
+    return remaining.join(" ");
   }
 
   /**

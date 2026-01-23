@@ -1,5 +1,5 @@
 import debounce from "lodash/debounce";
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import AppNav from "@/components/AppNav";
 import { ArtistFilterList } from "@/components/ArtistFilterList";
@@ -23,52 +23,23 @@ export default function SongSearchPage() {
   const { songs, isLoading } = useSongs();
 
   const [searchQuery, setSearchQuery] = useState(currentQuery || "");
+  const { selectedArtist, handleSelectArtist } = useArtistFilter();
 
-  // Artist filter state and handlers
-  const { selectedArtists, handleSelectArtist } = useArtistFilter({
-    searchQuery,
-    onQueryChange: (query) => {
-      setSearchQuery(query);
-      updateCurrentQuery(query);
-    }
-  });
+  const searchResult = useMemo(
+    () => SongSearch.search(searchQuery, selectedArtist, songs),
+    [searchQuery, selectedArtist, songs]
+  );
 
-  // Compute search results (songs and artists) using unified search API
-  const searchResult = useMemo(() => {
-    return SongSearch.search(
-      { query: searchQuery, artist: selectedArtists[0] },
-      songs
-    );
-  }, [searchQuery, selectedArtists, songs]);
+  const isSearching = !!(searchQuery || selectedArtist);
 
-  const filteredSongs = searchResult.songs;
-
-  // Debounced submit for persisting queries to history after user stops typing
   const debouncedSubmit = useMemo(
     () => debounce((query: string) => submitQuery(query), 1250),
     [submitQuery]
   );
 
-  // Cancel any pending updates on component unmount
   useEffect(() => {
     return () => debouncedSubmit.cancel();
   }, [debouncedSubmit]);
-
-  const deferredFilteredSongs = useDeferredValue(filteredSongs);
-  const isSearchPending = deferredFilteredSongs !== filteredSongs;
-
-  // Get unique artists from search results, sorted alphabetically
-  const uniqueArtists = useMemo(() => {
-    // If an artist is selected, only show that one
-    if (selectedArtists.length > 0) {
-      return selectedArtists;
-    }
-
-    // Sort alphabetically at display time
-    return [...searchResult.artists].sort((a, b) =>
-      a.toLowerCase().localeCompare(b.toLowerCase())
-    );
-  }, [selectedArtists, searchResult.artists]);
 
   return (
     <>
@@ -102,22 +73,19 @@ export default function SongSearchPage() {
               />
             </form>
           </div>
-          {(searchQuery || selectedArtists.length > 0) && uniqueArtists.length > 0 && (
+          {isSearching && (
             <ArtistFilterList
-              artists={uniqueArtists}
-              selectedArtists={selectedArtists}
+              artists={searchResult.artists}
+              selectedArtist={selectedArtist}
               onToggleArtist={handleSelectArtist}
             />
           )}
-          {(searchQuery || selectedArtists.length > 0) && (
+          {isSearching && (
             <div className="mt-gutter flex w-full flex-1 flex-col">
-              <SongList
-                isPending={isSearchPending}
-                songs={deferredFilteredSongs}
-              />
+              <SongList songs={searchResult.songs} />
             </div>
           )}
-          {!searchQuery && selectedArtists.length === 0 && previousQueries.length > 0 && (
+          {!isSearching && previousQueries.length > 0 && (
             <div className="mt-gutter flex w-full flex-1 flex-col">
               <div className="mb-gutter flex items-center justify-between">
                 <p id="previous-queries-label">Previous</p>
