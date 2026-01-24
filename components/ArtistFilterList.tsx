@@ -1,11 +1,15 @@
+import { RefObject } from "react";
+
 interface ArtistFilterListProps {
   artists: string[];
+  scrollRef?: RefObject<HTMLDivElement | null>;
   selectedArtist?: string;
   onToggleArtist: (artist: string) => void;
 }
 
 export function ArtistFilterList({
   artists,
+  scrollRef,
   selectedArtist,
   onToggleArtist
 }: ArtistFilterListProps) {
@@ -15,7 +19,7 @@ export function ArtistFilterList({
 
   return (
     <div className="artist-filter-container">
-      <div className="artist-filter-scroll">
+      <div className="artist-filter-scroll" ref={scrollRef}>
         {artists.map((artist) => (
           <button
             key={artist}

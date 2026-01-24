@@ -1,5 +1,5 @@
 import debounce from "lodash/debounce";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import AppNav from "@/components/AppNav";
 import { ArtistFilterList } from "@/components/ArtistFilterList";
@@ -24,6 +24,28 @@ export default function SongSearchPage() {
 
   const [searchQuery, setSearchQuery] = useState(currentQuery || "");
   const { selectedArtist, handleSelectArtist } = useArtistFilter();
+
+  // Artist filter scroll position cache
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const cachedScrollLeft = useRef<number | null>(null);
+
+  const onToggleArtist = useCallback(
+    (artist: string) => {
+      if (artist !== selectedArtist && scrollRef.current) {
+        cachedScrollLeft.current = scrollRef.current.scrollLeft;
+      }
+      handleSelectArtist(artist);
+    },
+    [selectedArtist, handleSelectArtist]
+  );
+
+  // Restore scroll position when artist is deselected with cache intact
+  useLayoutEffect(() => {
+    if (!selectedArtist && cachedScrollLeft.current !== null && scrollRef.current) {
+      scrollRef.current.scrollLeft = cachedScrollLeft.current;
+      cachedScrollLeft.current = null;
+    }
+  }, [selectedArtist]);
 
   const searchResult = useMemo(
     () => SongSearch.search(searchQuery, selectedArtist, songs),
@@ -65,6 +87,9 @@ export default function SongSearchPage() {
                   setSearchQuery(query);
                   updateCurrentQuery(query);
                   debouncedSubmit(query);
+                  if (selectedArtist) {
+                    cachedScrollLeft.current = null;
+                  }
                 }}
                 onSubmit={() => {
                   debouncedSubmit.cancel();
@@ -76,17 +101,18 @@ export default function SongSearchPage() {
           {isSearching && (
             <ArtistFilterList
               artists={searchResult.artists}
+              scrollRef={scrollRef}
               selectedArtist={selectedArtist}
-              onToggleArtist={handleSelectArtist}
+              onToggleArtist={onToggleArtist}
             />
           )}
           {isSearching && (
-            <div className="mt-gutter flex w-full flex-1 flex-col">
+            <div className="flex w-full flex-1 flex-col">
               <SongList songs={searchResult.songs} />
             </div>
           )}
           {!isSearching && previousQueries.length > 0 && (
-            <div className="mt-gutter flex w-full flex-1 flex-col">
+            <div className="flex w-full flex-1 flex-col">
               <div className="mb-gutter flex items-center justify-between">
                 <p id="previous-queries-label">Previous</p>
                 <button

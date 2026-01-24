@@ -210,7 +210,7 @@ export class SongSearch {
       return { songs: songsToSearch, artists: [artist] };
     }
     const MAX_SONGS = 500;
-    const MAX_ARTISTS = 25;
+    const MAX_ARTISTS = 50;
     const queryTerms = queryLower.split(" ").filter(Boolean);
 
     const filteredSongs: Song[] = [];
