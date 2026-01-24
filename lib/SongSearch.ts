@@ -214,7 +214,6 @@ export class SongSearch {
     const queryTerms = queryLower.split(" ").filter(Boolean);
 
     const filteredSongs: Song[] = [];
-    const artistSet = new Set<string>();
 
     for (const song of songsToSearch) {
       if (filteredSongs.length >= MAX_SONGS) {
@@ -226,24 +225,38 @@ export class SongSearch {
         this.matchesOrdered(queryTerms, song.search.queryReversed)
       ) {
         filteredSongs.push(song);
-        artistSet.add(song.artist);
       }
     }
 
     const wordBoundaryRegex = new RegExp(`\\b${queryLower}`, "i");
 
-    const songsWithScores = filteredSongs.map((song) => ({
-      score: this.calculateRelevanceScore(queryLower, song.search.name, wordBoundaryRegex),
-      song
-    }));
+    const sortedSongs = orderBy(
+      filteredSongs.map((song) => ({
+        score: this.calculateRelevanceScore(queryLower, song.search.name, wordBoundaryRegex),
+        song
+      })),
+      "score",
+      "desc"
+    ).map((item) => item.song);
 
-    const sortedSongs = orderBy(songsWithScores, "score", "desc").map(
-      (item) => item.song
-    );
+    // Collect artists in song-relevance order, then partition:
+    // artists whose name matches the query appear first
+    const seen = new Set<string>();
+    const matchingArtists: string[] = [];
+    const otherArtists: string[] = [];
 
-    const artists = Array.from(artistSet)
-      .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()))
-      .slice(0, MAX_ARTISTS);
+    for (const song of sortedSongs) {
+      if (seen.has(song.artist)) continue;
+      seen.add(song.artist);
+
+      if (song.artist.toLowerCase().includes(queryLower)) {
+        matchingArtists.push(song.artist);
+      } else {
+        otherArtists.push(song.artist);
+      }
+    }
+
+    const artists = [...matchingArtists, ...otherArtists].slice(0, MAX_ARTISTS);
 
     return { songs: sortedSongs, artists };
   }
