@@ -15,7 +15,7 @@ interface RequestOptions {
 
 const API =
   process.env.NEXT_PUBLIC_MATHIS_API ??
-  "https://mathis-prod.herokuapp.com/api/v1";
+  "https://mathis.schepman.org/api/v1";
 
 async function request<T>(
   endpoint: string,
