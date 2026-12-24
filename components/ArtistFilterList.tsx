@@ -1,36 +1,37 @@
 import { RefObject } from "react";
 
 interface ArtistFilterListProps {
+  /** Artist names to display as filter options. */
   artists: string[];
-  scrollRef?: RefObject<HTMLDivElement | null>;
+  /** Optional ref to the scrollable list element. */
+  scrollRef?: RefObject<HTMLUListElement | null>;
+  /** Currently selected artist, if any. */
   selectedArtist?: string;
+  /** Called when an artist filter is toggled. */
   onToggleArtist: (artist: string) => void;
 }
 
-export function ArtistFilterList({
-  artists,
-  scrollRef,
-  selectedArtist,
-  onToggleArtist
-}: ArtistFilterListProps) {
+export function ArtistFilterList(props: ArtistFilterListProps) {
+  const { artists, scrollRef, selectedArtist, onToggleArtist } = props;
+
   if (artists.length === 0) {
     return null;
   }
 
   return (
-    <div className="artist-filter-container">
-      <div className="artist-filter-scroll" ref={scrollRef}>
-        {artists.map((artist) => (
+    <ul className="artist-filter-list" ref={scrollRef}>
+      {artists.map((artist) => (
+        <li className="artist-filter-list-item" key={artist}>
           <button
-            key={artist}
-            className={`secondary-action text-sm px-2 ${artist === selectedArtist ? "artist-filter-active" : ""}`}
+            className="secondary-action text-sm px-2"
+            data-active={artist === selectedArtist || undefined}
             onClick={() => onToggleArtist(artist)}
             type="button"
           >
             {artist}
           </button>
-        ))}
-      </div>
-    </div>
+        </li>
+      ))}
+    </ul>
   );
 }

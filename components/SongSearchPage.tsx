@@ -21,7 +21,7 @@ export default function SongSearchPage() {
   const { selectedArtist, handleSelectArtist } = useArtistFilter();
 
   // Artist filter scroll position cache
-  const artistListScrollRef = useRef<HTMLDivElement>(null);
+  const artistListScrollRef = useRef<HTMLUListElement>(null);
   const cachedScrollLeft = useRef<number | null>(null);
 
   const onToggleArtist = useCallback(

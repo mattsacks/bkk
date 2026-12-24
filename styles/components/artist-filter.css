@@ -1,27 +1,31 @@
-.artist-filter-container {
-  width: calc(100% + var(--spacing-gutter) * 2);
-  margin-inline: calc(var(--spacing-gutter) * -1);
-  margin-block: var(--spacing-gutter-0_5);
-}
-
-.artist-filter-scroll {
+.artist-filter-list {
+  -webkit-overflow-scrolling: touch;
   display: flex;
   gap: var(--spacing-gutter-0_5);
-  padding-inline: var(--spacing-gutter);
+  list-style: none;
+  margin-block: var(--spacing-gutter-0_5);
+  margin-inline: calc(var(--spacing-gutter) * -1);
   overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+  padding-inline: var(--spacing-gutter);
+  scrollbar-color: var(--color-accent) transparent;
+  scrollbar-width: thin;
+  width: calc(100% + var(--spacing-gutter) * 2);
+
+  &::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--color-accent);
+    border-radius: 9999px;
+  }
 }
 
-.artist-filter-scroll::-webkit-scrollbar {
-  display: none;
-}
-
-.artist-filter-scroll > button {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-.artist-filter-active {
+.artist-filter-list [data-active] {
   background-color: var(--color-accent);
   color: var(--color-background);
 }
