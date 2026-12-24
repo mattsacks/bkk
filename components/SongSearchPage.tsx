@@ -12,13 +12,8 @@ import useSongs from "@/lib/useSongs";
 import { useSongSearch } from "@/lib/useSongSearch";
 
 export default function SongSearchPage() {
-  const {
-    clearQueries,
-    currentQuery,
-    previousQueries,
-    submitQuery,
-    updateCurrentQuery
-  } = useSongSearch();
+  const { clearQueries, currentQuery, previousQueries, submitQuery, updateCurrentQuery } =
+    useSongSearch();
 
   const { songs, isLoading } = useSongs();
 
@@ -26,37 +21,45 @@ export default function SongSearchPage() {
   const { selectedArtist, handleSelectArtist } = useArtistFilter();
 
   // Artist filter scroll position cache
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const artistListScrollRef = useRef<HTMLDivElement>(null);
   const cachedScrollLeft = useRef<number | null>(null);
 
   const onToggleArtist = useCallback(
     (artist: string) => {
-      if (artist !== selectedArtist && scrollRef.current) {
-        cachedScrollLeft.current = scrollRef.current.scrollLeft;
+      if (artist !== selectedArtist && artistListScrollRef.current) {
+        cachedScrollLeft.current = artistListScrollRef.current.scrollLeft;
       }
       handleSelectArtist(artist);
     },
-    [selectedArtist, handleSelectArtist]
+    [selectedArtist, handleSelectArtist],
   );
 
   // Restore scroll position when artist is deselected with cache intact
   useLayoutEffect(() => {
-    if (!selectedArtist && cachedScrollLeft.current !== null && scrollRef.current) {
-      scrollRef.current.scrollLeft = cachedScrollLeft.current;
+    if (!selectedArtist && cachedScrollLeft.current !== null && artistListScrollRef.current) {
+      artistListScrollRef.current.scrollLeft = cachedScrollLeft.current;
       cachedScrollLeft.current = null;
     }
   }, [selectedArtist]);
 
+  // Reset artist list scroll to the start when the search query changes
+  useLayoutEffect(() => {
+    if (artistListScrollRef.current) {
+      artistListScrollRef.current.scrollLeft = 0;
+      cachedScrollLeft.current = null;
+    }
+  }, [searchQuery]);
+
   const searchResult = useMemo(
-    () => SongSearch.search(searchQuery, selectedArtist, songs),
-    [searchQuery, selectedArtist, songs]
+    () => SongSearch.search({ query: searchQuery, artist: selectedArtist, songs }),
+    [searchQuery, selectedArtist, songs],
   );
 
   const isSearching = !!(searchQuery || selectedArtist);
 
   const debouncedSubmit = useMemo(
     () => debounce((query: string) => submitQuery(query), 1250),
-    [submitQuery]
+    [submitQuery],
   );
 
   useEffect(() => {
@@ -87,9 +90,6 @@ export default function SongSearchPage() {
                   setSearchQuery(query);
                   updateCurrentQuery(query);
                   debouncedSubmit(query);
-                  if (selectedArtist) {
-                    cachedScrollLeft.current = null;
-                  }
                 }}
                 onSubmit={() => {
                   debouncedSubmit.cancel();
@@ -101,7 +101,7 @@ export default function SongSearchPage() {
           {isSearching && (
             <ArtistFilterList
               artists={searchResult.artists}
-              scrollRef={scrollRef}
+              scrollRef={artistListScrollRef}
               selectedArtist={selectedArtist}
               onToggleArtist={onToggleArtist}
             />

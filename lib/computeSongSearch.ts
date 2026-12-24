@@ -6,7 +6,6 @@ export function computeSongSearch(song: Song): Song {
     const artistLower = song.artist.toLowerCase();
     const nameLower = song.name.toLowerCase();
     song.search = {
-      artist: artistLower,
       name: nameLower,
       query: `${artistLower} ${nameLower}`,
       queryReversed: `${nameLower} ${artistLower}`

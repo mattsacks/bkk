@@ -30,8 +30,6 @@ export type ColorScheme = "light" | "dark";
 // --- API ---
 
 export interface SongSearchQuery {
-  /** The song artist's name, lowercased for text match. */
-  artist: string;
   /** The song name, lowercased for text match. */
   name: string;
   /** A query string to match against the song: `${artist} ${name}`. */

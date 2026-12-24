@@ -5,8 +5,6 @@ import { Song } from "@/lib/types";
 import useQueue from "@/lib/useQueue";
 
 interface SongListProps {
-  /** Whether or not the search is using a deferred value. */
-  isPending?: boolean;
   /** Pre-filtered songs to display. */
   songs: Song[];
 }
@@ -14,13 +12,14 @@ interface SongListProps {
 /** Total number of songs displayed per page. */
 const SONGS_PER_PAGE = 50;
 
-function SongList({ isPending = false, songs }: SongListProps) {
+function SongList({ songs }: SongListProps) {
   const { queue } = useQueue();
   const [page, setPage] = useState(1);
+
   const [prevSongsLength, setPrevSongsLength] = useState(songs.length);
   const scrollPositionRef = useRef<number | null>(null);
 
-  // Reset page when songs change (during render, not in effect)
+  // Reset page when songs change
   if (songs.length !== prevSongsLength) {
     setPage(1);
     setPrevSongsLength(songs.length);
@@ -47,7 +46,7 @@ function SongList({ isPending = false, songs }: SongListProps) {
     );
   });
 
-  if (songs.length === 0 && !isPending) {
+  if (songs.length === 0) {
     return <div className="song-list-container">no songs found</div>;
   }
 
