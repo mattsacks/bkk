@@ -7,8 +7,7 @@ export function computeSongSearch(song: Song): Song {
     const nameLower = song.name.toLowerCase();
     song.search = {
       name: nameLower,
-      query: `${artistLower} ${nameLower}`,
-      queryReversed: `${nameLower} ${artistLower}`
+      query: `${artistLower} ${nameLower}`
     };
   } catch (e) {
     console.error(`Could not pre-compute search query for song: ${song.name}`, e);
