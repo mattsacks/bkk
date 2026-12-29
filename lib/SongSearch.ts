@@ -119,7 +119,7 @@ export class SongSearch {
    * Removes all user's previous queries.
    */
   static clearQueries() {
-    this.queries = [];
+    this._queries = [];
     try {
       sessionStorage.removeItem(PREVIOUS_QUERIES_KEY);
     } catch {
@@ -258,7 +258,7 @@ export class SongSearch {
       }
     }
 
-    const wordBoundaryRegex = new RegExp(`\\b${queryLower}`, "i");
+    const wordBoundaryRegex = new RegExp(`\\b${this.escapeRegExp(queryLower)}`, "i");
 
     const sortedSongs = orderBy(
       filteredSongs.map((song) => ({
@@ -368,6 +368,16 @@ export class SongSearch {
     }
 
     return remaining.join(" ");
+  }
+
+  /**
+   * Escapes special characters for use in a regular expression.
+   *
+   * @param value - String to escape.
+   * @returns The escaped string.
+   */
+  private static escapeRegExp(value: string): string {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   }
 
   /**
