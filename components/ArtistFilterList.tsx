@@ -23,8 +23,8 @@ export function ArtistFilterList(props: ArtistFilterListProps) {
       {artists.map((artist) => (
         <li className="artist-filter-list-item" key={artist}>
           <button
+            aria-pressed={artist === selectedArtist}
             className="secondary-action text-sm px-2 whitespace-nowrap"
-            data-active={artist === selectedArtist || undefined}
             onClick={() => onToggleArtist(artist)}
             type="button"
           >

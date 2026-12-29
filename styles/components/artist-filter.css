@@ -25,7 +25,14 @@
   }
 }
 
-.artist-filter-list [data-active] {
+.artist-filter-list-item > button {
+  align-items: center;
+  display: inline-flex;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.artist-filter-list [aria-pressed="true"] {
   background-color: var(--color-accent);
   color: var(--color-background);
 }
