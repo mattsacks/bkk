@@ -9,8 +9,6 @@ export const MAX_COOKIE_DAYS = 400;
 export const PREVIOUS_QUERIES_KEY = "bkk_queries";
 /** Storage key for user's active input query. */
 export const ACTIVE_SEARCH_KEY = "bkk_active_search";
-/** Storage key for user's selected artist filter. */
-export const SELECTED_ARTIST_KEY = "bkk_selected_artist";
 /** User authentication token. */
 export const USER_COOKIE = "mathis_user";
 /** User preferred theme token. */
@@ -36,8 +34,6 @@ export interface SongSearchQuery {
   name: string;
   /** A query string to match against the song: `${artist} ${name}`. */
   query: string;
-  /** A reversed query string for bidirectional matching: `${name} ${artist}`. */
-  queryReversed: string;
 }
 
 export interface Song {
