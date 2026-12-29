@@ -14,8 +14,7 @@ interface RequestOptions {
 }
 
 const API =
-  process.env.NEXT_PUBLIC_MATHIS_API ??
-  "https://mathis.schepman.org/api/v1";
+  process.env.NEXT_PUBLIC_MATHIS_API ?? "https://mathis.schepman.org/api/v1";
 
 async function request<T>(
   endpoint: string,

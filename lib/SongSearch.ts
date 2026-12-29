@@ -1,6 +1,11 @@
 import { orderBy } from "lodash";
 
-import { ACTIVE_SEARCH_KEY, PREVIOUS_QUERIES_KEY, SELECTED_ARTIST_KEY, Song } from "./types";
+import {
+  ACTIVE_SEARCH_KEY,
+  PREVIOUS_QUERIES_KEY,
+  SELECTED_ARTIST_KEY,
+  Song
+} from "./types";
 
 export interface SearchResult {
   /** Songs matching the query, sorted by relevance. */
@@ -34,7 +39,10 @@ export class SongSearch {
 
   static {
     // Initialize from sessionStorage if available
-    if (typeof window !== "undefined" && typeof sessionStorage !== "undefined") {
+    if (
+      typeof window !== "undefined" &&
+      typeof sessionStorage !== "undefined"
+    ) {
       try {
         const storedQueries = sessionStorage.getItem(PREVIOUS_QUERIES_KEY);
 
@@ -54,7 +62,8 @@ export class SongSearch {
       }
 
       try {
-        this._selectedArtist = sessionStorage.getItem(SELECTED_ARTIST_KEY) || undefined;
+        this._selectedArtist =
+          sessionStorage.getItem(SELECTED_ARTIST_KEY) || undefined;
       } catch {
         this._selectedArtist = undefined;
       }
@@ -229,9 +238,15 @@ export class SongSearch {
     // so only the song-specific portion is searched.
     //
     // e.g. "radioh air" with artist "Radiohead" → searches for "air"
-    const normalizedQueryLower = trimmedQuery.toLowerCase().split(" ").filter(Boolean).join(" ");
+    const normalizedQueryLower = trimmedQuery
+      .toLowerCase()
+      .split(" ")
+      .filter(Boolean)
+      .join(" ");
 
-    const queryLower = artist ? this.stripArtistTerms(trimmedQuery, artist) : normalizedQueryLower;
+    const queryLower = artist
+      ? this.stripArtistTerms(trimmedQuery, artist)
+      : normalizedQueryLower;
 
     // All query terms matched the artist name, return all of that artist's
     // songs
@@ -255,19 +270,22 @@ export class SongSearch {
       }
     }
 
-    const wordBoundaryRegex = new RegExp(`\\b${this.escapeRegExp(queryLower)}`, "i");
+    const wordBoundaryRegex = new RegExp(
+      `\\b${this.escapeRegExp(queryLower)}`,
+      "i"
+    );
 
     const sortedSongs = orderBy(
       filteredSongs.map((song) => ({
         score: this.calculateRelevanceScore({
           searchLower: queryLower,
           targetLower: song.search.name,
-          wordBoundaryRegex,
+          wordBoundaryRegex
         }),
-        song,
+        song
       })),
       "score",
-      "desc",
+      "desc"
     ).map((item) => item.song);
 
     let artists: string[];

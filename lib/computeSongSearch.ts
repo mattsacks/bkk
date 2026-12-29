@@ -10,7 +10,10 @@ export function computeSongSearch(song: Song): Song {
       query: `${artistLower} ${nameLower}`
     };
   } catch (e) {
-    console.error(`Could not pre-compute search query for song: ${song.name}`, e);
+    console.error(
+      `Could not pre-compute search query for song: ${song.name}`,
+      e
+    );
   }
 
   return song;

@@ -1,5 +1,12 @@
 import debounce from "lodash/debounce";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from "react";
 
 import AppNav from "@/components/AppNav";
 import { ArtistFilterList } from "@/components/ArtistFilterList";
@@ -12,8 +19,13 @@ import useSongs from "@/lib/useSongs";
 import { useSongSearch } from "@/lib/useSongSearch";
 
 export default function SongSearchPage() {
-  const { clearQueries, currentQuery, previousQueries, submitQuery, updateCurrentQuery } =
-    useSongSearch();
+  const {
+    clearQueries,
+    currentQuery,
+    previousQueries,
+    submitQuery,
+    updateCurrentQuery
+  } = useSongSearch();
 
   const { songs, isLoading } = useSongs();
 
@@ -31,12 +43,16 @@ export default function SongSearchPage() {
       }
       handleSelectArtist(artist);
     },
-    [selectedArtist, handleSelectArtist],
+    [selectedArtist, handleSelectArtist]
   );
 
   // Restore scroll position when artist is deselected with cache intact
   useLayoutEffect(() => {
-    if (!selectedArtist && cachedScrollLeft.current !== null && artistListScrollRef.current) {
+    if (
+      !selectedArtist &&
+      cachedScrollLeft.current !== null &&
+      artistListScrollRef.current
+    ) {
       artistListScrollRef.current.scrollLeft = cachedScrollLeft.current;
       cachedScrollLeft.current = null;
     }
@@ -51,15 +67,16 @@ export default function SongSearchPage() {
   }, [searchQuery]);
 
   const searchResult = useMemo(
-    () => SongSearch.search({ query: searchQuery, artist: selectedArtist, songs }),
-    [searchQuery, selectedArtist, songs],
+    () =>
+      SongSearch.search({ query: searchQuery, artist: selectedArtist, songs }),
+    [searchQuery, selectedArtist, songs]
   );
 
   const isSearching = !!(searchQuery.trim() || selectedArtist);
 
   const debouncedSubmit = useMemo(
     () => debounce((query: string) => submitQuery(query), 1250),
-    [submitQuery],
+    [submitQuery]
   );
 
   useEffect(() => {
