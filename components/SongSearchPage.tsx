@@ -98,16 +98,20 @@ export default function SongSearchPage() {
               />
             </form>
           </div>
-          {isSearching && (
-            <ArtistFilterList
-              artists={searchResult.artists}
-              scrollRef={artistListScrollRef}
-              selectedArtist={selectedArtist}
-              onToggleArtist={onToggleArtist}
-            />
+          {isSearching && searchResult.artists.length > 0 && (
+            <div className="flex w-full flex-col">
+              <h2 className="my-gutter-0.5">Artists</h2>
+              <ArtistFilterList
+                artists={searchResult.artists}
+                scrollRef={artistListScrollRef}
+                selectedArtist={selectedArtist}
+                onToggleArtist={onToggleArtist}
+              />
+            </div>
           )}
           {isSearching && (
             <div className="flex w-full flex-1 flex-col">
+              <h2 className="mb-gutter-0.5">Songs</h2>
               <SongList songs={searchResult.songs} />
             </div>
           )}

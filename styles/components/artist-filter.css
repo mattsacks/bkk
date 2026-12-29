@@ -3,7 +3,7 @@
   display: flex;
   gap: var(--spacing-gutter-0_5);
   list-style: none;
-  margin-block: var(--spacing-gutter-0_5);
+  margin-block: 0 var(--spacing-gutter-0_5);
   margin-inline: calc(var(--spacing-gutter) * -1);
   overflow-x: auto;
   padding-inline: var(--spacing-gutter);
