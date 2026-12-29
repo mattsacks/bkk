@@ -46,10 +46,10 @@ export function SongListItem(props: SongListItemProps) {
   return (
     <div className="song-list-item">
       <div className="p-3 text-left capitalize">
-        <h4 className="mb-0.5 text-lg leading-none text-balance md:mb-0 md:text-xl">
+        <h3 className="mb-0.5 text-lg leading-none text-balance md:mb-0 md:text-xl">
           {song.name}
-        </h4>
-        <h3 className="text-sm">{song.artist}</h3>
+        </h3>
+        <p className="text-sm">{song.artist}</p>
       </div>
       <button
         className="add-to-queue-button remove-line-height"
