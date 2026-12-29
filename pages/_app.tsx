@@ -19,26 +19,13 @@ function BKK({ Component, pageProps }: AppProps) {
     <React.Fragment>
       <Head>
         <meta name="author" content="Matt Sacks" />
-        <meta
-          name="description"
-          content="Sing songz in ur private karaokee roomz"
-        />
-        <meta
-          name="viewport"
-          content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
-        />
+        <meta name="description" content="Sing songz in ur private karaokee roomz" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta property="og:image" content="/assets/bkk-logo.png" />
-        <meta
-          property="og:description"
-          content="Sing songz in ur private karaokee roomz"
-        />
+        <meta property="og:description" content="Sing songz in ur private karaokee roomz" />
         <meta property="og:title" content="Baby Ketten Karaoke" />
         <link rel="shortcut icon" href="/assets/favicon.png" sizes="32x32" />
-        <link
-          rel="shortcut icon"
-          href="/assets/favicon-large.png"
-          sizes="180x180"
-        />
+        <link rel="shortcut icon" href="/assets/favicon-large.png" sizes="180x180" />
         <title>Baby Ketten Karaoke</title>
       </Head>
       <DataContext value={{ token, setToken }}>
