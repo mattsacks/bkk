@@ -1,8 +1,6 @@
 import { orderBy } from "lodash";
 
-import { ACTIVE_SEARCH_KEY, PREVIOUS_QUERIES_KEY, Song } from "./types";
-
-const SELECTED_ARTIST_KEY = "bkk_selected_artist";
+import { ACTIVE_SEARCH_KEY, PREVIOUS_QUERIES_KEY, SELECTED_ARTIST_KEY, Song } from "./types";
 
 export interface SearchResult {
   /** Songs matching the query, sorted by relevance. */
