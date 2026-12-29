@@ -19,12 +19,12 @@ export function ArtistFilterList(props: ArtistFilterListProps) {
   }
 
   return (
-    <ul className="artist-filter-list" ref={scrollRef}>
+    <ul aria-labelledby="artist-filter-heading" className="artist-filter-list" ref={scrollRef}>
       {artists.map((artist) => (
         <li className="artist-filter-list-item" key={artist}>
           <button
             aria-pressed={artist === selectedArtist}
-            className="secondary-action text-sm px-2 whitespace-nowrap"
+            className="secondary-action text-sm px-2 whitespace-nowrap capitalize"
             onClick={() => onToggleArtist(artist)}
             type="button"
           >

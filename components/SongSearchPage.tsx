@@ -100,7 +100,9 @@ export default function SongSearchPage() {
           </div>
           {isSearching && searchResult.artists.length > 0 && (
             <div className="flex w-full flex-col">
-              <h2 className="my-gutter-0.5">Artists</h2>
+              <h2 className="my-gutter-0.5" id="artist-filter-heading">
+                Artists
+              </h2>
               <ArtistFilterList
                 artists={searchResult.artists}
                 scrollRef={artistListScrollRef}
