@@ -1,13 +1,25 @@
 import { useCallback, useState } from "react";
 
-export function useArtistFilter() {
-  const [selectedArtist, setSelectedArtist] = useState<string | undefined>();
+import { SongSearch } from "./SongSearch";
 
-  const handleSelectArtist = useCallback((artist: string) => {
-    setSelectedArtist((currentArtist) =>
-      currentArtist === artist ? undefined : artist
-    );
-  }, []);
+export function useArtistFilter() {
+  const [selectedArtist, setSelectedArtist] = useState<string | undefined>(
+    SongSearch.selectedArtist
+  );
+
+  const handleSelectArtist = useCallback(
+    (artist: string) => {
+      if (selectedArtist === artist) {
+        SongSearch.clearSelectedArtist();
+        setSelectedArtist(undefined);
+        return;
+      }
+
+      SongSearch.selectArtist(artist);
+      setSelectedArtist(artist);
+    },
+    [selectedArtist]
+  );
 
   return { selectedArtist, handleSelectArtist };
 }

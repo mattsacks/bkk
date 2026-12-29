@@ -1,6 +1,6 @@
 import { orderBy } from "lodash";
 
-import { ACTIVE_SEARCH_KEY, PREVIOUS_QUERIES_KEY, Song } from "./types";
+import { ACTIVE_SEARCH_KEY, PREVIOUS_QUERIES_KEY, SELECTED_ARTIST_KEY, Song } from "./types";
 
 export interface SearchResult {
   /** Songs matching the query, sorted by relevance. */
@@ -30,6 +30,7 @@ interface RelevanceScoreParams {
 export class SongSearch {
   private static _queries: string[] = [];
   private static _currentQuery = "";
+  private static _selectedArtist?: string;
 
   static {
     // Initialize from sessionStorage if available
@@ -50,6 +51,12 @@ export class SongSearch {
         this._currentQuery = storedCurrent ?? "";
       } catch {
         this._currentQuery = "";
+      }
+
+      try {
+        this._selectedArtist = sessionStorage.getItem(SELECTED_ARTIST_KEY) || undefined;
+      } catch {
+        this._selectedArtist = undefined;
       }
     }
   }
@@ -149,6 +156,39 @@ export class SongSearch {
     this._currentQuery = "";
     try {
       sessionStorage.removeItem(ACTIVE_SEARCH_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  /**
+   * Gets the selected artist for filtering.
+   */
+  static get selectedArtist(): string | undefined {
+    return this._selectedArtist;
+  }
+
+  /**
+   * Selects a single artist, replacing any previous selection.
+   *
+   * @param artist - Artist name to select.
+   */
+  static selectArtist(artist: string) {
+    this._selectedArtist = artist;
+    try {
+      sessionStorage.setItem(SELECTED_ARTIST_KEY, artist);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  /**
+   * Clears the selected artist.
+   */
+  static clearSelectedArtist() {
+    this._selectedArtist = undefined;
+    try {
+      sessionStorage.removeItem(SELECTED_ARTIST_KEY);
     } catch {
       // Ignore storage errors
     }
