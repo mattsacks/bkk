@@ -1,10 +1,20 @@
 import debounce from "lodash/debounce";
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from "react";
 
 import AppNav from "@/components/AppNav";
+import { ArtistFilterList } from "@/components/ArtistFilterList";
 import Loading from "@/components/Loading";
 import SongList from "@/components/SongList";
 import { SongSearchInput } from "@/components/SongSearchInput";
+import { SongSearch } from "@/lib/SongSearch";
+import { useArtistFilter } from "@/lib/useArtistFilter";
 import useSongs from "@/lib/useSongs";
 import { useSongSearch } from "@/lib/useSongSearch";
 
@@ -20,20 +30,58 @@ export default function SongSearchPage() {
   const { songs, isLoading } = useSongs();
 
   const [searchQuery, setSearchQuery] = useState(currentQuery || "");
+  const { selectedArtist, handleSelectArtist } = useArtistFilter();
 
-  // Debounced submit for persisting queries to history after user stops typing
+  // Artist filter scroll position cache
+  const artistListScrollRef = useRef<HTMLUListElement>(null);
+  const cachedScrollLeft = useRef<number | null>(null);
+
+  const onToggleArtist = useCallback(
+    (artist: string) => {
+      if (artist !== selectedArtist && artistListScrollRef.current) {
+        cachedScrollLeft.current = artistListScrollRef.current.scrollLeft;
+      }
+      handleSelectArtist(artist);
+    },
+    [selectedArtist, handleSelectArtist]
+  );
+
+  // Restore scroll position when artist is deselected with cache intact
+  useLayoutEffect(() => {
+    if (
+      !selectedArtist &&
+      cachedScrollLeft.current !== null &&
+      artistListScrollRef.current
+    ) {
+      artistListScrollRef.current.scrollLeft = cachedScrollLeft.current;
+      cachedScrollLeft.current = null;
+    }
+  }, [selectedArtist]);
+
+  // Reset artist list scroll to the start when the search query changes
+  useLayoutEffect(() => {
+    if (artistListScrollRef.current) {
+      artistListScrollRef.current.scrollLeft = 0;
+      cachedScrollLeft.current = null;
+    }
+  }, [searchQuery]);
+
+  const searchResult = useMemo(
+    () =>
+      SongSearch.search({ query: searchQuery, artist: selectedArtist, songs }),
+    [searchQuery, selectedArtist, songs]
+  );
+
+  const isSearching = !!(searchQuery.trim() || selectedArtist);
+
   const debouncedSubmit = useMemo(
     () => debounce((query: string) => submitQuery(query), 1250),
     [submitQuery]
   );
 
-  // Cancel any pending updates on component unmount
   useEffect(() => {
     return () => debouncedSubmit.cancel();
   }, [debouncedSubmit]);
-
-  const deferredSearchQuery = useDeferredValue(searchQuery);
-  const isSearchPending = deferredSearchQuery !== searchQuery;
 
   return (
     <>
@@ -67,13 +115,30 @@ export default function SongSearchPage() {
               />
             </form>
           </div>
-          {searchQuery && (
-            <div className="mt-gutter flex w-full flex-1 flex-col">
-              <SongList isPending={isSearchPending} query={deferredSearchQuery} songs={songs} />
+          {isSearching && searchResult.artists.length > 0 && (
+            <div className="flex w-full flex-col">
+              <h2 className="my-gutter-0.5" id="artist-filter-heading">
+                Artists
+              </h2>
+              <ArtistFilterList
+                artists={searchResult.artists}
+                scrollRef={artistListScrollRef}
+                selectedArtist={selectedArtist}
+                onToggleArtist={onToggleArtist}
+              />
             </div>
           )}
-          {!searchQuery && previousQueries.length > 0 && (
-            <div className="mt-gutter flex w-full flex-1 flex-col">
+          {isSearching && (
+            <div className="flex w-full flex-1 flex-col">
+              <h2 className="mb-gutter-0.5">Songs</h2>
+              <SongList
+                key={`${searchQuery}\u0000${selectedArtist ?? ""}`}
+                songs={searchResult.songs}
+              />
+            </div>
+          )}
+          {!isSearching && previousQueries.length > 0 && (
+            <div className="flex w-full flex-1 flex-col">
               <div className="mb-gutter flex items-center justify-between">
                 <p id="previous-queries-label">Previous</p>
                 <button

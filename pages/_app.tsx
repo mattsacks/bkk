@@ -23,10 +23,7 @@ function BKK({ Component, pageProps }: AppProps) {
           name="description"
           content="Sing songz in ur private karaokee roomz"
         />
-        <meta
-          name="viewport"
-          content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
-        />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta property="og:image" content="/assets/bkk-logo.png" />
         <meta
           property="og:description"

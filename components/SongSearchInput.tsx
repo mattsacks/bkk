@@ -17,7 +17,7 @@ export function SongSearchInput({
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const deferredValue = useDeferredValue(value);
-  const hasSearchInput = Boolean(deferredValue);
+  const showClearButton = Boolean(deferredValue);
 
   return (
     <div className="outlined-input flex w-full">
@@ -49,14 +49,13 @@ export function SongSearchInput({
         type="search"
         value={value}
       />
-      {hasSearchInput && (
+      {showClearButton && (
         <button
           aria-label="clear search"
           aria-controls="song-search-input"
           className="search-clear remove-line-height"
           onClick={() => {
             onChange("");
-
             inputRef.current?.focus();
 
             setTimeout(() => {

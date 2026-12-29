@@ -1,0 +1,38 @@
+.artist-filter-list {
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  gap: var(--spacing-gutter-0_5);
+  list-style: none;
+  margin-block: 0 var(--spacing-gutter-0_5);
+  margin-inline: calc(var(--spacing-gutter) * -1);
+  overflow-x: auto;
+  padding-inline: var(--spacing-gutter);
+  scrollbar-color: var(--color-accent) transparent;
+  scrollbar-width: thin;
+  width: calc(100% + var(--spacing-gutter) * 2);
+
+  &::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--color-accent);
+    border-radius: 9999px;
+  }
+}
+
+.artist-filter-list-item > button {
+  align-items: center;
+  display: inline-flex;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.artist-filter-list [aria-pressed="true"] {
+  background-color: var(--color-accent);
+  color: var(--color-background);
+}

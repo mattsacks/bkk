@@ -71,7 +71,7 @@ const execOnLoad = `(function() { (${onLoad.toString()}())})()`;
 class MyDocument extends Document<{ props: DocumentProps }> {
   render() {
     return (
-      <Html>
+      <Html lang="en">
         <Head>
           <script
             dangerouslySetInnerHTML={{
