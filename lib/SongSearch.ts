@@ -205,7 +205,7 @@ export class SongSearch {
    * @param params.songs - An array of songs to search against.
    * @returns Filtered songs sorted by relevance and unique artists whose names
    * match the query (prefix matches first, then other matches), each group
-   * sorted alphabetically.
+   * sorted alphabetically, capped at 100 artists.
    */
   static search(params: SearchParams): SearchResult {
     const { query, artist, songs } = params;
@@ -241,10 +241,8 @@ export class SongSearch {
       return { songs: songsToSearch, artists: [artist] };
     }
 
-    // Whether the query still contains terms matching the selected artist.
-    const selectedArtistMatchesQuery = !!artist && queryLower !== normalizedQueryLower;
-
     const MAX_SONGS = 250;
+    const MAX_ARTISTS = 100;
     const queryTerms = queryLower.split(" ").filter(Boolean);
 
     const filteredSongs: Song[] = [];
@@ -279,8 +277,10 @@ export class SongSearch {
 
     let artists: string[];
 
-    if (selectedArtistMatchesQuery) {
-      artists = [artist!];
+    if (artist) {
+      // Keep the selected artist as the only filter option, even when the
+      // query no longer matches its name.
+      artists = [artist];
     } else {
       // Only include artists whose names match the query, grouped by:
       // 1. artists whose name starts with the query
@@ -314,7 +314,8 @@ export class SongSearch {
 
       artists = prefixArtists
         .sort(sortAlphabetically)
-        .concat(matchingArtists.sort(sortAlphabetically));
+        .concat(matchingArtists.sort(sortAlphabetically))
+        .slice(0, MAX_ARTISTS);
     }
 
     return { songs: sortedSongs, artists };
