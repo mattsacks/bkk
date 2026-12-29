@@ -55,7 +55,7 @@ export default function SongSearchPage() {
     [searchQuery, selectedArtist, songs],
   );
 
-  const isSearching = !!(searchQuery || selectedArtist);
+  const isSearching = !!(searchQuery.trim() || selectedArtist);
 
   const debouncedSubmit = useMemo(
     () => debounce((query: string) => submitQuery(query), 1250),
@@ -112,7 +112,10 @@ export default function SongSearchPage() {
           {isSearching && (
             <div className="flex w-full flex-1 flex-col">
               <h2 className="mb-gutter-0.5">Songs</h2>
-              <SongList songs={searchResult.songs} />
+              <SongList
+                key={`${searchQuery}\u0000${selectedArtist ?? ""}`}
+                songs={searchResult.songs}
+              />
             </div>
           )}
           {!isSearching && previousQueries.length > 0 && (

@@ -15,15 +15,12 @@ const SONGS_PER_PAGE = 50;
 function SongList({ songs }: SongListProps) {
   const { queue } = useQueue();
   const [page, setPage] = useState(1);
-
-  const [prevSongsLength, setPrevSongsLength] = useState(songs.length);
   const scrollPositionRef = useRef<number | null>(null);
 
-  // Reset page when songs change
-  if (songs.length !== prevSongsLength) {
-    setPage(1);
-    setPrevSongsLength(songs.length);
-  }
+  // Return to the top of the list when the list mounts for a new search
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   // Restore scroll position after loading more items
   useEffect(() => {
