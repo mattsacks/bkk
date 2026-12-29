@@ -203,9 +203,9 @@ export class SongSearch {
    * @param params.query - Search query string.
    * @param params.artist - Optional artist to filter by.
    * @param params.songs - An array of songs to search against.
-   * @returns Filtered songs sorted by relevance and unique artists grouped by
-   * query match (prefix matches first, then other matches, then non-matches),
-   * each group sorted alphabetically.
+   * @returns Filtered songs sorted by relevance and unique artists whose names
+   * match the query (prefix matches first, then other matches), each group
+   * sorted alphabetically.
    */
   static search(params: SearchParams): SearchResult {
     const { query, artist, songs } = params;
@@ -231,9 +231,9 @@ export class SongSearch {
     // so only the song-specific portion is searched.
     //
     // e.g. "radioh air" with artist "Radiohead" → searches for "air"
-    const queryLower = artist
-      ? this.stripArtistTerms(trimmedQuery, artist)
-      : trimmedQuery.toLowerCase();
+    const normalizedQueryLower = trimmedQuery.toLowerCase().split(" ").filter(Boolean).join(" ");
+
+    const queryLower = artist ? this.stripArtistTerms(trimmedQuery, artist) : normalizedQueryLower;
 
     // All query terms matched the artist name, return all of that artist's
     // songs
@@ -241,8 +241,10 @@ export class SongSearch {
       return { songs: songsToSearch, artists: [artist] };
     }
 
+    // Whether the query still contains terms matching the selected artist.
+    const selectedArtistMatchesQuery = !!artist && queryLower !== normalizedQueryLower;
+
     const MAX_SONGS = 250;
-    const MAX_ARTISTS = 50;
     const queryTerms = queryLower.split(" ").filter(Boolean);
 
     const filteredSongs: Song[] = [];
@@ -275,46 +277,45 @@ export class SongSearch {
       "desc",
     ).map((item) => item.song);
 
-    // Collect unique artists and partition them into groups:
-    // 1. artists whose name starts with the query
-    // 2. artists whose name contains the query
-    // 3. all other artists from matching songs
-    // Each group is sorted alphabetically.
-    const seen = new Set<string>();
+    let artists: string[];
 
-    const prefixArtists: string[] = [];
-    const matchingArtists: string[] = [];
-    const otherArtists: string[] = [];
+    if (selectedArtistMatchesQuery) {
+      artists = [artist!];
+    } else {
+      // Only include artists whose names match the query, grouped by:
+      // 1. artists whose name starts with the query
+      // 2. artists whose name otherwise matches the query
+      // Each group is sorted alphabetically.
+      const seen = new Set<string>();
+      const prefixArtists: string[] = [];
+      const matchingArtists: string[] = [];
 
-    for (const song of sortedSongs) {
-      if (seen.has(song.artist)) {
-        continue;
+      for (const song of songs) {
+        if (seen.has(song.artist)) {
+          continue;
+        }
+
+        seen.add(song.artist);
+
+        const artistLower = song.artist.toLowerCase();
+
+        if (artistLower.startsWith(queryLower)) {
+          prefixArtists.push(song.artist);
+        } else if (
+          artistLower.includes(queryLower) ||
+          this.matchesInOrder(queryTerms, artistLower)
+        ) {
+          matchingArtists.push(song.artist);
+        }
       }
 
-      seen.add(song.artist);
+      const sortAlphabetically = (a: string, b: string) =>
+        a.localeCompare(b, undefined, { sensitivity: "base" });
 
-      const artistLower = song.artist.toLowerCase();
-
-      if (artistLower.startsWith(queryLower)) {
-        prefixArtists.push(song.artist);
-      } else if (artistLower.includes(queryLower)) {
-        matchingArtists.push(song.artist);
-      } else {
-        otherArtists.push(song.artist);
-      }
+      artists = prefixArtists
+        .sort(sortAlphabetically)
+        .concat(matchingArtists.sort(sortAlphabetically));
     }
-
-    function sortAlphabetically(a: string, b: string) {
-      return a.localeCompare(b, undefined, { sensitivity: "base" });
-    }
-
-    const artists = prefixArtists
-      .sort(sortAlphabetically)
-      .concat(
-        matchingArtists.sort(sortAlphabetically),
-        otherArtists.sort(sortAlphabetically),
-      )
-      .slice(0, MAX_ARTISTS);
 
     return { songs: sortedSongs, artists };
   }
