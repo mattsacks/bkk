@@ -45,7 +45,7 @@ export function SongListItem(props: SongListItemProps) {
 
   return (
     <div className="song-list-item">
-      <div className="p-3 text-left capitalize">
+      <div className="p-3 text-left">
         <h3 className="mb-0.5 text-lg leading-none text-balance md:mb-0 md:text-xl">
           {song.name}
         </h3>

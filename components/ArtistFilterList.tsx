@@ -28,7 +28,7 @@ export function ArtistFilterList(props: ArtistFilterListProps) {
         <li className="artist-filter-list-item" key={artist}>
           <button
             aria-pressed={artist === selectedArtist}
-            className="secondary-action px-2 text-sm whitespace-nowrap capitalize"
+            className="secondary-action px-2 text-sm whitespace-nowrap"
             onClick={() => onToggleArtist(artist)}
             type="button"
           >

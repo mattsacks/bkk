@@ -63,6 +63,7 @@ body,
 body {
   color: var(--color-accent);
   background-color: var(--color-background);
+  text-transform: lowercase;
   transition:
     background-color theme('transitionTimingFunction.out') 169ms,
     color theme('transitionTimingFunction.out') 169ms;
@@ -71,6 +72,14 @@ body {
     color: var(--color-background);
     background-color: var(--color-accent);
   }
+}
+
+/* Re-apply text-transform to form controls. */
+button,
+input,
+select,
+textarea {
+  text-transform: inherit;
 }
 
 main {

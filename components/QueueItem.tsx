@@ -17,9 +17,9 @@ function QueueItem({ label, queue, className }: Props) {
           {label && (
             <span>{label} </span>
           )}
-          {queue.user_name}
+          <span className="normal-case">{queue.user_name}</span>
         </div>
-        <div className="mt-0.5 text-lg capitalize leading-none sm:max-w-none">
+        <div className="mt-0.5 text-lg leading-none sm:max-w-none">
           {queue.song_name}
         </div>
       </div>

@@ -66,7 +66,7 @@ function LoginForm() {
           autoCapitalize="none"
           autoComplete="off"
           autoCorrect="off"
-          className="outlined-input input"
+          className="outlined-input input normal-case"
           id="name"
           name="name"
           onChange={onChange}
@@ -103,7 +103,7 @@ function LoginForm() {
         {isSubmitting ? <Loading /> : "sing songz!"}
       </button>
       {error && (
-        <div className="text-accent text-center text-lg uppercase tracking-widest">
+        <div className="text-accent text-center text-lg tracking-widest">
           {errorMessage}
         </div>
       )}
