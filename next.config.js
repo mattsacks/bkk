@@ -1,4 +1,9 @@
-module.exports = {
+/** @type {import("next").NextConfig} */
+const nextConfig = {
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false
+  },
   headers() {
     return [
       {
@@ -14,3 +19,5 @@ module.exports = {
   }
   // Redirects handled in middleware to avoid hydration mismatch
 };
+
+module.exports = nextConfig;
