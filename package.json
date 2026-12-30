@@ -44,10 +44,7 @@
     "strip-ansi": "6.0.1"
   },
   "browserslist": [
-    "defaults",
-    ">0.5%",
-    "last 2.5 years",
-    "not dead"
+    "baseline widely available"
   ],
   "engines": {
     "node": "26.15.1"
