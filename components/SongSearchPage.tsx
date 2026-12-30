@@ -141,7 +141,7 @@ export default function SongSearchPage() {
           {!isSearching && previousQueries.length > 0 && (
             <div className="flex w-full flex-1 flex-col">
               <div className="mb-gutter flex items-center justify-between">
-                <p id="previous-queries-label">Previous</p>
+                <p id="previous-queries-label">history:</p>
                 <button
                   aria-controls="previous-queries-list"
                   aria-label="Clear previous queries"
