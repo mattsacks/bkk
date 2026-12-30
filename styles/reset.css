@@ -19,7 +19,8 @@
 */
 html,
 body {
-  height: 100%;
+  /* Removed to fix sticky scrolling in mobile Safari. */
+  /* height: 100%; */
 }
 
 /*
