@@ -24,7 +24,6 @@ function onLoad() {
       raw = raw.trim();
       if (raw.length === 0) continue;
 
-      // eslint-disable-next-line prefer-const
       let [key, val] = raw.split("=");
 
       try {

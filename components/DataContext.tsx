@@ -24,7 +24,6 @@ export function useInitializeToken(initialToken?: string) {
       // Server can't access cookies, so initial state is
       // undefined. This effect updates state on client mount to
       // match cookie.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setToken(storedToken);
     }
   }, [token]);

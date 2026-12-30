@@ -21,7 +21,8 @@
     "typescript/explicit-function-return-type": "off",
     "typescript/ban-ts-comment": "off",
     "no-unused-vars": "off",
-    "react/react-in-jsx-scope": "off"
+    "react/react-in-jsx-scope": "off",
+    "react/set-state-in-effect": "off"
   },
   "ignorePatterns": [
     ".next/**",

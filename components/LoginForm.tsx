@@ -66,7 +66,7 @@ function LoginForm() {
           autoCapitalize="none"
           autoComplete="off"
           autoCorrect="off"
-          className="outlined-input input normal-case"
+          className="outlined-input input"
           id="name"
           name="name"
           onChange={onChange}

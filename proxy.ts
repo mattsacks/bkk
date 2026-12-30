@@ -8,7 +8,7 @@ import {
   USER_COOKIE
 } from "./lib/types";
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const response = NextResponse.next();
@@ -37,7 +37,7 @@ export function middleware(request: NextRequest) {
   return response;
 }
 
-// Limit middleware to pages and exclude static assets/Next internals
+// Limit proxy to pages and exclude static assets/Next internals
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico|assets/).*)"]
 };

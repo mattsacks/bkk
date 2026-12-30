@@ -15,14 +15,19 @@ export function SongSearchForm({
   onSubmit
 }: SongSearchFormProps) {
   return (
-    <form
-      role="search"
-      onSubmit={(e) => {
-        e.preventDefault();
-        onSubmit();
-      }}
-    >
-      <SongSearchInput value={value} onChange={onChange} onSubmit={onSubmit} />
-    </form>
+    <search>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSubmit();
+        }}
+      >
+        <SongSearchInput
+          value={value}
+          onChange={onChange}
+          onSubmit={onSubmit}
+        />
+      </form>
+    </search>
   );
 }

@@ -17,7 +17,7 @@ const nextConfig = {
       }
     ];
   }
-  // Redirects handled in middleware to avoid hydration mismatch
+  // Redirects handled in proxy to avoid hydration mismatch
 };
 
 module.exports = nextConfig;

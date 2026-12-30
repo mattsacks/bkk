@@ -74,12 +74,15 @@ body {
   }
 }
 
-/* Re-apply text-transform to form controls. */
-button,
+/* Keep buttons lowercase while preserving typed casing in form inputs. */
+button {
+  text-transform: inherit;
+}
+
 input,
 select,
 textarea {
-  text-transform: inherit;
+  text-transform: none;
 }
 
 main {

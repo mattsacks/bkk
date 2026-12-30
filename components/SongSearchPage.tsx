@@ -93,27 +93,28 @@ export default function SongSearchPage() {
       ) : (
         <div className="app-container gap-gutter flex flex-1 flex-col items-center">
           <div className="bg-background sticky top-0 z-10 w-full">
-            <form
-              role="search"
-              onSubmit={(e) => {
-                e.preventDefault();
-                debouncedSubmit.cancel();
-                submitQuery(searchQuery);
-              }}
-            >
-              <SongSearchInput
-                value={searchQuery}
-                onChange={(query) => {
-                  setSearchQuery(query);
-                  updateCurrentQuery(query);
-                  debouncedSubmit(query);
-                }}
-                onSubmit={() => {
+            <search>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
                   debouncedSubmit.cancel();
                   submitQuery(searchQuery);
                 }}
-              />
-            </form>
+              >
+                <SongSearchInput
+                  value={searchQuery}
+                  onChange={(query) => {
+                    setSearchQuery(query);
+                    updateCurrentQuery(query);
+                    debouncedSubmit(query);
+                  }}
+                  onSubmit={() => {
+                    debouncedSubmit.cancel();
+                    submitQuery(searchQuery);
+                  }}
+                />
+              </form>
+            </search>
           </div>
           {isSearching && searchResult.artists.length > 0 && (
             <div className="flex w-full flex-col">

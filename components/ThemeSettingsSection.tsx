@@ -17,7 +17,6 @@ export function ThemeSettingsSection() {
   useEffect(() => {
     if (!isServer) {
       // Hydration: Track client-side render state after SSR
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setHasRendered(true);
     }
   }, [hasRendered]);
@@ -56,10 +55,9 @@ export function ThemeSettingsSection() {
     <section>
       <div className="mb-gutter-0.5 flex justify-between">
         <div>Theme</div>
-        <div
+        <fieldset
           aria-label="Buttons for changing the preferred color-scheme"
           className="flex gap-4"
-          role="group"
         >
           <button
             className={userColorScheme === "light" ? "underline" : ""}
@@ -77,7 +75,7 @@ export function ThemeSettingsSection() {
           >
             Dark
           </button>
-        </div>
+        </fieldset>
       </div>
       <div className="gap-gutter grid grid-cols-2 md:grid-cols-3">
         {ThemeSwatches}
