@@ -1,3 +1,8 @@
+/* Coerce <search> to use block styling for older devices. */
+search {
+  display: block;
+}
+
 search form {
   display: flex;
   position: relative;
