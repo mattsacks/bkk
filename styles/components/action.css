@@ -30,7 +30,7 @@
 }
 
 .action-label {
-  @supports(text-box-edge: cap alphabetic) {
+  @supports (text-box-edge: cap alphabetic) {
     text-box-edge: cap alphabetic;
     text-box-trim: trim-both;
   }

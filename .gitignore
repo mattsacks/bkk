@@ -26,5 +26,5 @@ yarn-error.log*
 
 .now
 .vercel
-.eslintcache
+.oxlintcache
 tsconfig.tsbuildinfo

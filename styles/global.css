@@ -1,8 +1,8 @@
 @font-face {
-  font-family: 'VT323';
+  font-family: "VT323";
   font-style: normal;
   font-weight: normal;
-  src: url('/assets/VT323.ttf') format('truetype');
+  src: url("/assets/VT323.ttf") format("truetype");
 }
 
 :root {
@@ -65,8 +65,8 @@ body {
   background-color: var(--color-background);
   text-transform: lowercase;
   transition:
-    background-color theme('transitionTimingFunction.out') 169ms,
-    color theme('transitionTimingFunction.out') 169ms;
+    background-color theme("transitionTimingFunction.out") 169ms,
+    color theme("transitionTimingFunction.out") 169ms;
 
   *::selection {
     color: var(--color-background);
@@ -107,13 +107,12 @@ input {
   height: 2px;
 }
 
-
-input[type=search]::-webkit-search-cancel-button,
-input[type=search]::-webkit-search-decoration {
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
   -webkit-appearance: none;
   appearance: none;
 }
 
-input[type=search] {
+input[type="search"] {
   appearance: textfield;
 }

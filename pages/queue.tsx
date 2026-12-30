@@ -35,7 +35,7 @@ export default function QueuePage() {
               <QueueActions />
             </>
           ) : (
-            <Link href="/" className="list-item queue-empty-state">
+            <Link href="/" className="queue-empty-state list-item">
               <div className="list-item-content">
                 Add a song to start singing!
               </div>
@@ -45,7 +45,7 @@ export default function QueuePage() {
         </div>
         {queue && queue.length > 1 && (
           <div className="flex flex-col">
-            <div className="flex justify-between mb-gutter-0.5">
+            <div className="mb-gutter-0.5 flex justify-between">
               <h2>Queue</h2>
             </div>
             <QueueList queueData={queue} />

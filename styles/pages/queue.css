@@ -51,7 +51,7 @@
   margin-bottom: calc(var(--spacing-gutter));
   /* text-align: center; */
 
-  @supports(text-box-edge: text) {
+  @supports (text-box-edge: text) {
     text-box-edge: text;
     text-box-trim: trim-both;
   }

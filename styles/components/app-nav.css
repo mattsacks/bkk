@@ -59,7 +59,7 @@
 .app-nav-label {
   font-size: 0.875rem;
 
-  @supports(text-box-edge: cap alphabetic) {
+  @supports (text-box-edge: cap alphabetic) {
     text-box-edge: cap alphabetic;
     text-box-trim: trim-both;
   }

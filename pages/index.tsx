@@ -9,7 +9,7 @@ const SongSearchPage = dynamic(() => import("@/components/SongSearchPage"), {
   loading: () => (
     <>
       <AppNav />
-      <div className="app-container flex flex-1 flex-col gap-gutter">
+      <div className="app-container gap-gutter flex flex-1 flex-col">
         <Loading className="flex-1" />
       </div>
     </>

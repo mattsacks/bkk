@@ -1,6 +1,6 @@
-import request from "lib/request";
-import { QueuedTrack, Song } from "lib/types";
-import usePost from "lib/usePost";
+import request from "@/lib/request";
+import { QueuedTrack, Song } from "@/lib/types";
+import usePost from "@/lib/usePost";
 import React, { memo, useCallback, useEffect, useState } from "react";
 import { mutate } from "swr";
 
