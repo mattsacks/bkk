@@ -43,11 +43,6 @@ function LoginForm() {
     }
   }, [data, router, setToken]);
 
-  let errorMessage = error;
-  if (error === "Bad Request") {
-    errorMessage = "Invalid Room Code";
-  }
-
   const onChange = useCallback(() => {
     if (nameRef.current?.value && roomRef.current?.value) {
       setIsValid(true);
@@ -104,7 +99,7 @@ function LoginForm() {
       </button>
       {error && (
         <div className="text-accent text-center text-lg tracking-widest">
-          {errorMessage}
+          {error}
         </div>
       )}
     </form>

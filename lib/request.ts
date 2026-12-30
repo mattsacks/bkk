@@ -35,7 +35,18 @@ async function request<T>(
   });
 
   if (!response.ok) {
-    throw response.statusText;
+    let message = response.statusText || `Request failed (${response.status})`;
+
+    try {
+      const data = await response.json();
+      if (typeof data?.error === "string") {
+        message = data.error;
+      } else if (typeof data?.error?.message === "string") {
+        message = data.error.message;
+      }
+    } catch {}
+
+    throw new Error(message);
   }
 
   return await response.json();
