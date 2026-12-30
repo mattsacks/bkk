@@ -10,8 +10,22 @@ import {
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const hasToken = request.cookies.get(USER_COOKIE);
 
-  const response = NextResponse.next();
+  let response: NextResponse;
+
+  // Redirect based on auth state
+  if (pathname !== "/login") {
+    if (!hasToken) {
+      response = NextResponse.redirect(new URL("/login", request.url));
+    } else {
+      response = NextResponse.next();
+    }
+  } else if (hasToken) {
+    response = NextResponse.redirect(new URL("/", request.url));
+  } else {
+    response = NextResponse.next();
+  }
 
   // Ensure a theme cookie is set for styling
   const themeCookie = request.cookies.get(THEME_COOKIE);
@@ -21,17 +35,6 @@ export function proxy(request: NextRequest) {
       maxAge: SECONDS_IN_DAY * 7,
       path: "/"
     });
-  }
-
-  const hasToken = request.cookies.get(USER_COOKIE);
-  if (pathname !== "/login") {
-    if (!hasToken) {
-      const loginUrl = new URL("/login", request.url);
-      return NextResponse.redirect(loginUrl);
-    }
-  } else if (hasToken) {
-    const indexURL = new URL("/", request.url);
-    return NextResponse.redirect(indexURL);
   }
 
   return response;
